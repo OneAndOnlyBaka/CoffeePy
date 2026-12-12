@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CoffeePy\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 10:43+0100\n"
+"POT-Creation-Date: 2026-12-11 19:37+0100\n"
 "PO-Revision-Date: 2026-10-25 17:56+0100\n"
 "Last-Translator: CoffeePy\n"
 "Language-Team: German\n"
@@ -644,6 +644,9 @@ msgstr "Bluetooth"
 msgid "Lock the machine's own keys"
 msgstr "Tasten der Maschine sperren"
 
+msgid "Members may start the machine care"
+msgstr "Mitglieder dürfen die Maschinenpflege starten"
+
 msgid ""
 "Nothing can be brewed past the tally while CoffeePy is connected. If the "
 "connection is lost, the machine unlocks itself within a minute."
@@ -651,6 +654,16 @@ msgstr ""
 "Solange CoffeePy verbunden ist, lässt sich nichts an der Strichliste vorbei "
 "beziehen. Geht die Verbindung verloren, entsperrt sich die Maschine "
 "innerhalb einer Minute von selbst."
+
+msgid ""
+"At the kiosk, with their card: for cleaning and descaling the machine's keys "
+"are unlocked and nothing is ordered from it. Coffee made at the machine "
+"meanwhile is not booked. Admins can always start it here."
+msgstr ""
+"Am Kiosk, mit ihrer Karte: Zum Reinigen und Entkalken sind die Tasten der "
+"Maschine frei, und es wird nichts bei ihr bestellt. Kaffee, der solange an"
+" der Maschine gemacht wird, wird nicht gebucht. Admins können sie hier "
+"immer starten."
 
 msgid "Starting"
 msgstr "Start"
@@ -1392,6 +1405,22 @@ msgstr "keine - bereit"
 msgid "blocked"
 msgstr "blockiert"
 
+#, python-format
+msgid ""
+"Machine care since %(since)s (%(who)s): its keys are free, nothing is "
+"ordered from it. Ends by itself at %(until)s, later if a programme is still "
+"running then."
+msgstr ""
+"Maschinenpflege seit %(since)s (%(who)s): Die Tasten sind frei, es wird "
+"nichts bestellt. Endet von selbst um %(until)s, später, falls dann noch "
+"ein Programm läuft."
+
+msgid "Care is done"
+msgstr "Pflege ist fertig"
+
+msgid "Clean or descale the machine"
+msgstr "Maschine reinigen oder entkalken"
+
 msgid "Disconnect"
 msgstr "Trennen"
 
@@ -1682,6 +1711,9 @@ msgstr "bereit"
 
 msgid "not set up yet"
 msgstr "noch nicht eingerichtet"
+
+msgid "being cleaned"
+msgstr "wird gepflegt"
 
 msgid "Open"
 msgstr "Öffnen"
@@ -3003,6 +3035,18 @@ msgstr ""
 msgid "The photo is removed - the drawing shows again."
 msgstr "Das Foto ist entfernt - die Zeichnung erscheint wieder."
 
+msgid ""
+"The machine's keys are unlocked - please end the care when you are done."
+msgstr ""
+"Die Tasten der Maschine werden freigegeben - bitte beende die Pflege, wenn"
+" du fertig bist."
+
+msgid "Not now - the machine is making something."
+msgstr "Gerade nicht - die Maschine bereitet etwas zu."
+
+msgid "The care is done - orders go on."
+msgstr "Die Pflege ist fertig - es kann wieder bestellt werden."
+
 msgid "The device restarts - the dashboard is back in about two minutes."
 msgstr ""
 "Das Gerät startet neu - das Dashboard ist in etwa zwei Minuten wieder da."
@@ -3090,10 +3134,16 @@ msgstr "Handy verknüpfen"
 msgid "Expires in %(minutes)s minutes and works once"
 msgstr "Läuft in %(minutes)s Minuten ab und funktioniert einmal"
 
-msgid "Not connected - the machine works as usual, the tally books as before."
+msgid ""
+"Being cleaned or descaled: its keys are free, nothing is ordered from it."
 msgstr ""
-"Nicht verbunden - die Maschine arbeitet wie gewohnt, die Strichliste bucht "
-"wie bisher."
+"Wird gereinigt oder entkalkt: Ihre Tasten sind frei, es wird nichts "
+"bestellt."
+
+msgid "Not connected - nothing can be ordered from it until it is back."
+msgstr ""
+"Nicht verbunden - bis sie wieder da ist, kann nichts bei ihr bestellt "
+"werden."
 
 msgid "The machine needs attention before it can make anything."
 msgstr "Die Maschine braucht Aufmerksamkeit, bevor sie etwas machen kann."
@@ -3103,6 +3153,13 @@ msgstr "Bereit - und bald ist etwas zu tun."
 
 msgid "Ready."
 msgstr "Bereit."
+
+msgid ""
+"Is the machine finished and ready for the next coffee? Then its keys are "
+"locked again and orders go on."
+msgstr ""
+"Ist die Maschine fertig und bereit für den nächsten Kaffee? Dann werden "
+"ihre Tasten wieder gesperrt, und es kann wieder bestellt werden."
 
 msgid "Beans refilled"
 msgstr "Bohnen nachgefüllt"
@@ -3203,6 +3260,12 @@ msgstr ""
 "Bei einer neuen Karte oder einem Namen, der noch nicht passt, fragt der "
 "Kiosk zuerst nach deinem Namen."
 
+msgid "Machine care - no coffee right now."
+msgstr "Maschinenpflege - gerade kein Kaffee."
+
+msgid "Done? Tap here"
+msgstr "Fertig? Hier tippen"
+
 #, python-format
 msgid "The machine is in use from a phone (No. %(number)s)"
 msgstr "Die Maschine wird per Handy bedient (Nr. %(number)s)"
@@ -3279,6 +3342,9 @@ msgstr "Erledigt - danke, Held!"
 msgid "Hi %(name)s!"
 msgstr "Hallo %(name)s!"
 
+msgid "Machine care"
+msgstr "Maschinenpflege"
+
 msgid "Put your cup under the outlet"
 msgstr "Stell deine Tasse unter den Auslauf"
 
@@ -3303,6 +3369,16 @@ msgstr "Die Maschine braucht zuerst:"
 msgid "Better do this first, before you start:"
 msgstr "Mach das besser zuerst, bevor du startest:"
 
+msgid "The other cups aren't made."
+msgstr "Die übrigen Tassen werden nicht gemacht."
+
+msgid ""
+"This one is still being made. To stop it as well, press a key on the machine "
+"- it is booked either way."
+msgstr ""
+"Diese hier wird noch gemacht. Willst du sie auch stoppen, drück eine Taste "
+"an der Maschine - gebucht wird sie in jedem Fall."
+
 msgid "The machine is getting ready ..."
 msgstr "Die Maschine bereitet sich vor ..."
 
@@ -3317,6 +3393,13 @@ msgstr "Tasse %(cup)s von %(count)s"
 msgid "Leave the cup where it is until the machine is done."
 msgstr "Lass die Tasse stehen, bis die Maschine fertig ist."
 
+msgid "To stop it, press a key on the machine."
+msgstr "Zum Stoppen drückst du eine Taste an der Maschine."
+
+msgid "To stop it, press a key on the machine - it is booked all the same."
+msgstr ""
+"Zum Stoppen drückst du eine Taste an der Maschine - gebucht wird trotzdem."
+
 msgid "Right after, please:"
 msgstr "Gleich danach bitte:"
 
@@ -3327,8 +3410,62 @@ msgstr "%(made)s von %(count)s gemacht und gebucht"
 msgid "Nothing was booked"
 msgstr "Es wurde nichts gebucht"
 
+msgid "Now tap your card"
+msgstr "Leg jetzt deine Karte auf"
+
+msgid ""
+"Then the machine's keys are free for cleaning and descaling, and nothing is "
+"ordered from it until you are done."
+msgstr ""
+"Dann sind die Tasten der Maschine zum Reinigen und Entkalken frei, und bis"
+" du fertig bist, wird nichts bei ihr bestellt."
+
+msgid "The machine is yours"
+msgstr "Die Maschine gehört dir"
+
+msgid ""
+"Its keys are free in a few seconds. Please only clean or descale - coffee "
+"made now isn't booked."
+msgstr ""
+"Ihre Tasten sind in ein paar Sekunden frei. Bitte nur reinigen oder "
+"entkalken - Kaffee wird jetzt nicht gebucht."
+
+msgid "When you are done, tap the yellow bar on this screen."
+msgstr ""
+"Wenn du fertig bist, tippe auf den gelben Balken auf diesem Bildschirm."
+
 msgid "Enjoy!"
 msgstr "Lass es dir schmecken!"
+
+msgid "The machine is being cleaned or descaled"
+msgstr "Die Maschine wird gereinigt oder entkalkt"
+
+#, python-format
+msgid "You keep your place - No. %(number)s"
+msgstr "Dein Platz bleibt dir - Nr. %(number)s"
+
+msgid "Nothing is booked until your coffee is made."
+msgstr "Gebucht wird erst, wenn dein Kaffee gemacht ist."
+
+msgid "Waiting for the machine …"
+msgstr "Warten auf die Maschine …"
+
+msgid "It is getting ready - one moment."
+msgstr "Sie macht sich bereit - einen Moment."
+
+msgid "It isn't connected right now. If it is switched off, switch it on."
+msgstr "Sie ist gerade nicht verbunden. Ist sie aus, schalte sie ein."
+
+#, python-format
+msgid "%(count)s × %(sort)s"
+msgstr "%(count)s × %(sort)s"
+
+msgid ""
+"Stay here: once it is ready, put your cup under it. Nothing is booked until "
+"your coffee is made."
+msgstr ""
+"Bleib hier: Sobald sie bereit ist, stell deine Tasse drunter. Gebucht wird "
+"erst, wenn dein Kaffee gemacht ist."
 
 #, python-format
 msgid "You are in line - No. %(number)s"
@@ -3337,13 +3474,6 @@ msgstr "Du bist angestellt - Nr. %(number)s"
 #, python-format
 msgid "Before you: %(n)s"
 msgstr "Vor dir: %(n)s"
-
-msgid "You are next"
-msgstr "Du bist als Nächstes dran"
-
-#, python-format
-msgid "%(count)s × %(sort)s"
-msgstr "%(count)s × %(sort)s"
 
 #, python-format
 msgid ""
@@ -3359,6 +3489,10 @@ msgstr "Platz freigeben"
 #, python-format
 msgid "Back in %(seconds)ss"
 msgstr "Zurück in %(seconds)ss"
+
+msgid "Cancel: the machine makes this cup, but none after it."
+msgstr ""
+"Abbrechen: Die Maschine macht diese Tasse noch, aber keine weitere mehr."
 
 #, python-format
 msgid "Cancelled in %(seconds)ss"
@@ -3597,6 +3731,14 @@ msgstr "Die Verbindung zur Maschine ist abgebrochen."
 msgid "The machine can't be reached right now."
 msgstr "Die Maschine ist gerade nicht erreichbar."
 
+msgid "Stopped - the other cups aren't made."
+msgstr "Gestoppt - die übrigen Tassen werden nicht gemacht."
+
+msgid ""
+"The machine is being cleaned or descaled - please come back in a moment."
+msgstr ""
+"Die Maschine wird gereinigt oder entkalkt - komm bitte gleich wieder."
+
 msgid "Your turn is over - order again to get back in line."
 msgstr "Deine Zeit ist um - bestell nochmal, um dich wieder anzustellen."
 
@@ -3759,6 +3901,9 @@ msgstr "Kiosk"
 msgid "You are next."
 msgstr "Du bist als Nächstes dran."
 
+msgid "The machine is being cleaned or descaled - you keep your place."
+msgstr "Die Maschine wird gereinigt oder entkalkt - dein Platz bleibt dir."
+
 msgid "The machine isn't connected right now - the line waits for it."
 msgstr ""
 "Die Maschine ist gerade nicht verbunden - die Warteschlange wartet auf sie."
@@ -3778,11 +3923,11 @@ msgid "Order another"
 msgstr "Noch einen bestellen"
 
 msgid ""
-"Ordering from the phone needs the coffee machine connected - right now you "
-"order at the kiosk."
+"Ordering from the phone needs the coffee machine connected - try again in a "
+"moment."
 msgstr ""
-"Bestellen am Handy geht nur mit verbundener Kaffeemaschine - gerade "
-"bestellst du am Kiosk."
+"Bestellen am Handy geht nur mit verbundener Kaffeemaschine - versuch es "
+"gleich noch einmal."
 
 msgid "My CoffeePy"
 msgstr "Mein CoffeePy"
@@ -4138,43 +4283,6 @@ msgstr ""
 #~ msgid "%(count)s cups"
 #~ msgstr "%(count)s Tassen"
 
-#~ msgid "free"
-#~ msgstr "frei"
-
-#~ msgid "Reason"
-#~ msgstr "Begründung"
-
-#~ msgid "CCT"
-#~ msgstr "CCT"
-
-#~ msgid "CCM"
-#~ msgstr "CCM"
-
-#~ msgid "CC = Cups Count; T/M = Total/Month"
-#~ msgstr "CC = Tassenanzahl (Cups Count); T/M = gesamt/Monat"
-
-#~ msgid "Allow installing an older version than the installed one"
-#~ msgstr "Installation einer älteren Version als der installierten erlauben"
-
-#~ msgid ""
-#~ "Go back to the previous version? The data goes back to the state before "
-#~ "the last update."
-#~ msgstr ""
-#~ "Zur vorigen Version zurück? Die Daten gehen auf den Stand vor dem letzten "
-#~ "Update zurück."
-
 #, python-format
 #~ msgid "Back to %(version)s"
 #~ msgstr "Zurück zu %(version)s"
-
-#~ msgid "There is no previous version to go back to."
-#~ msgstr "Es gibt keine vorige Version, zu der man zurückkönnte."
-
-#~ msgid "Going back to the previous version - this takes a few minutes."
-#~ msgstr "Zurück zur vorigen Version – das dauert ein paar Minuten."
-
-#~ msgid "Pay &amp; Stats"
-#~ msgstr "Zahlen &amp; Statistik"
-
-#~ msgid "Nickname"
-#~ msgstr "Spitzname"

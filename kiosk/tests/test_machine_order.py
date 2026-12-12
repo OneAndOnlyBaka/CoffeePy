@@ -169,15 +169,28 @@ class MachineOrderTestCase(TestCase):
         self.assertEqual(Order.objects.count(), 1)
 
     def test_without_the_machine_the_tally_as_always(self):
-        self.connect(connected=False)
-        response = self.to_cup()
-        self.assertContains(response, "Thank you")
-        self.assertEqual(Order.objects.count(), 1)
-        self.connect()
         self.member.favourite_coffee = self.biscuit  # not made by the machine
         self.member.save()
-        self.to_cup()
+        self.connect(connected=False)
+        self.assertContains(self.to_cup(), "Thank you")
+        self.assertEqual(Order.objects.count(), 1)
+        CoffeeMachine.objects.filter(pk=1).update(driver="none")  # no machine: what it made is on the tally again
+        self.member.favourite_coffee = self.espresso
+        self.member.save()
+        with mock.patch("time.time", return_value=time.time() + 30):  # past the first thank-you
+            self.assertContains(self.to_cup(), "Thank you")
         self.assertEqual(Order.objects.count(), 2)
+
+    def test_one_cup_is_stopped_at_the_machine(self):
+        """No command stops a JURA: its keys are free while it brews, and the screen says so - no button."""
+        dispense = self.start()
+        self.assertContains(self.panel(), "press a key on the machine - it is booked all the same")
+        self.assertNotContains(self.panel(), reverse("kiosk:machine_stop"))
+        sent = self.send.call_count
+        self.client.post(reverse("kiosk:machine_stop"))
+        self.assertEqual(self.send.call_count, sent)
+        self.done(dispense)
+        self.assertEqual(Order.objects.count(), 1)
 
     def test_free_products_without_a_card(self):
         wait = self.panel()

@@ -122,3 +122,65 @@ class KioskTurnsTestCase(TestCase):
         self.client.post(reverse("kiosk:machine_free"), {"code": "13"})
         self.assertFalse(MachineDispense.objects.exists())
         self.assertNotContains(self.panel(), "Put your cup under the outlet")
+
+
+class KioskWaitsForTheMachineTestCase(TestCase):
+    """With a machine set up, what it makes is never booked without it: an order while it was away for a moment was
+    paid for at locked keys, and no coffee (2026-11-30)."""
+    setUp = KioskTurnsTestCase.setUp
+    panel = KioskTurnsTestCase.panel
+    tap = KioskTurnsTestCase.tap
+
+    def state(self, status="online", **changes):
+        machine.store({"online": status == "online", "status": status,
+                       "state": {**machine.status()["state"], **changes}})
+
+    def drop(self, ago=5):
+        # As the bridge reports it: the status goes "offline" with the connection.
+        self.state("offline", connected=False, lost_at=timezone.now().timestamp() - ago)
+
+    def order(self):
+        self.tap()
+        return self.client.post(reverse("kiosk:order_confirm"))
+
+    def test_an_order_waits_for_the_connection(self):
+        for ago in (5, 3600):  # dropped just now, or switched off for an hour
+            with self.subTest(ago=ago):
+                self.drop(ago)
+                waiting = self.order()
+                self.assertContains(waiting, "Waiting for the machine")
+                self.assertContains(waiting, "switch it on")
+                self.assertEqual(waiting.content, self.panel().content)
+                self.state(connected=True, lost_at=None)
+                self.assertContains(self.panel(), "Put your cup under the outlet")
+                self.client.post(reverse("kiosk:machine_cancel"))
+        self.assertFalse(Order.objects.exists())
+
+    def test_an_order_waits_until_the_machine_is_ready(self):
+        self.state(ready=False)
+        self.assertContains(self.order(), "It is getting ready")
+        self.state(ready=True)
+        self.assertContains(self.panel(), "Put your cup under the outlet")
+
+    def test_what_the_machine_needs_first_is_shown_at_once(self):
+        self.state(ready=False, blocking=["fill_water"])
+        self.assertContains(self.order(), "Fill the water tank")
+
+    def test_start_while_it_is_away_waits_again(self):
+        self.order()
+        self.drop()
+        self.assertContains(self.client.post(reverse("kiosk:machine_start")), "Waiting for the machine")
+        self.assertFalse(self.send.called)
+        self.state(connected=True, lost_at=None)
+        self.panel()
+        self.client.post(reverse("kiosk:machine_start"))
+        self.assertEqual(MachineDispense.objects.get().member, self.tom)
+
+    def test_a_machine_that_stays_away_books_nothing(self):
+        self.drop(ago=3600)
+        self.order()
+        MachineTurn.objects.update(created_at=timezone.now() - timezone.timedelta(seconds=turns.MACHINE_WAIT))
+        gone = self.panel()
+        self.assertContains(gone, "Nothing was booked")
+        self.assertContains(gone, "can&#x27;t be reached right now")
+        self.assertFalse(Order.objects.exists())

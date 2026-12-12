@@ -60,6 +60,26 @@ class KioskSlotsTestCase(TestCase):
         self.assertRegex(order.content.decode(), rf'value="{self.espresso.pk}"\s+checked')
         self.assertEqual(order.content, self.panel().content)
 
+    def test_cancel_between_several_cups(self):
+        self.log_in()
+        self.client.post(reverse("kiosk:order_select"), {"coffee_id": "slot:1"})
+        self.client.post(reverse("kiosk:order_confirm"))
+        self.assertContains(self.client.post(reverse("kiosk:machine_start")), "makes this cup, but none after it")
+        first, second = MachineDispense.objects.order_by("cup")
+        self.send.return_value = False  # not sent: still a button
+        self.assertContains(self.client.post(reverse("kiosk:machine_stop")), reverse("kiosk:machine_stop"))
+        self.send.return_value = True
+        stopping = self.client.post(reverse("kiosk:machine_stop"))
+        self.assertContains(stopping, "To stop it as well, press a key on the machine")
+        self.assertNotContains(stopping, reverse("kiosk:machine_stop"))
+        self.assertEqual(stopping.content, self.panel().content)
+        self.assertEqual(self.send.call_args.args, ("cmd", {"id": first.request_id, "action": "stop"}))
+        self.assertTrue(AuditLogEntry.objects.filter(action="machine.stop").exists())
+        machine.handle_event({"type": "brew_failed", "request_id": second.request_id, "product": 3, "reason": "stopped"})
+        machine.handle_event({"type": "brew_done", "request_id": first.request_id, "product": 3})
+        self.assertEqual(Order.objects.count(), 1)
+        self.assertContains(self.panel(), "Stopped - the other cups")
+
     def test_a_slot_brews_its_recipe_cup_after_cup(self):
         self.log_in()
         self.client.post(reverse("kiosk:order_select"), {"coffee_id": "slot:1"})
@@ -97,7 +117,7 @@ class KioskSlotsTestCase(TestCase):
     def test_the_preselected_slot_is_checked_out_by_itself(self):
         self.member.favourite_slot = 1
         self.member.save()
-        self.connect(connected=False)  # the tally alone: two orders at once
+        CoffeeMachine.objects.filter(pk=1).update(driver="none")  # the tally alone: two orders at once
         self.assertContains(self.log_in(), 'value="slot:1"\n           checked')
         with mock.patch("time.time", return_value=time.time() + 25):
             self.assertContains(self.panel(), "Thank you")

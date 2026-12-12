@@ -86,12 +86,14 @@ def product_label(name: str) -> str:
 
 def kiosk_level() -> str | None:
     """The kiosk's machine sign: None without a machine, "off" not connected, "blocked" when it
-    can't make anything, "warn" when something wants doing soon, "ok" otherwise."""
+    can't make anything, "care" while someone looks after it (coffee/care.py), "warn" when something wants doing soon, "ok" otherwise."""
     from dashboard.models import CoffeeMachine  # noqa: PLC0415
 
     if not CoffeeMachine.current().configured:
         return None
     current = status()
+    if current["care"]:
+        return "care"
     if not current["connected"]:
         return "off"
     if current["blocking"]:
@@ -147,7 +149,7 @@ def config_payload() -> dict:
 
     machine = CoffeeMachine.current()
     return {"driver": machine.driver, "address": machine.address if machine.enabled else "",
-            "block_manual": machine.block_manual}
+            "block_manual": machine.block_manual and not machine.in_care()}  # its programmes need the keys
 
 
 def send_config() -> bool:
@@ -333,6 +335,8 @@ def adopt_product(product: MachineProduct) -> CoffeeSort:
 # is booked after this: the coffee was most likely made. One asked for and never started fails.
 STARTED_TIMEOUT = 300
 REQUESTED_TIMEOUT = 90
+# Nothing being made (coffee-machine/policy.py at_rest).
+PHASES_AT_REST = ("idle", "done")
 CHAIN_TIMEOUT = 180  # the bridge's READY_TIMEOUT and a margin
 
 
@@ -357,8 +361,36 @@ def product_for(sort: CoffeeSort | None) -> MachineProduct | None:
 
 
 def brewing_available() -> bool:
-    """Whether the kiosk guides through the brew now: a machine set up and connected."""
-    return status()["connected"]
+    """Whether the kiosk guides through the brew now: a machine set up and connected - and not being cared for."""
+    state = status()
+    return state["connected"] and not state["care"]
+
+
+def in_care() -> bool:
+    from dashboard.models import CoffeeMachine  # noqa: PLC0415
+
+    return CoffeeMachine.current().in_care()
+
+
+def set_up() -> bool:
+    """A machine is chosen in the dashboard: what it makes is ordered from it and nothing else - never booked from
+    the tally because it happens to be away (2026-11-30: paid, no coffee, the keys still locked)."""
+    from dashboard.models import CoffeeMachine  # noqa: PLC0415
+
+    return CoffeeMachine.current().configured
+
+
+def takes_orders() -> bool:
+    """Whether someone can be called to it: connected and ready for the next brew - or waiting for something to be
+    done first, which the cup screen tells them. A bridge from before `ready` counts as ready."""
+    state = status()
+    return state["connected"] and not state["care"] and bool(state["blocking"] or state["state"].get("ready", True))
+
+
+def stop_brew(first: MachineDispense) -> bool:
+    """The cups still to come aren't made. The one that runs can only be stopped at the machine (no command stops
+    a JURA), whose keys are unlocked while it brews. What the machine started is booked all the same."""
+    return send("cmd", {"id": first.request_id, "action": "stop"})
 
 
 def request_brew(product: MachineProduct, member: Member | None, sort: CoffeeSort | None,
@@ -539,6 +571,7 @@ def status() -> dict:
         "row": row,
         "bridge": row.status or "",  # "" = the bridge never reported (no container, or not yet)
         "connected": row.connected and machine.configured and state.get("address", "").upper() == machine.address.upper(),
+        "care": machine.in_care(),
         "state": state,
         "alerts": shown_alerts(state.get("alerts")),
         "blocking": state.get("blocking") or [],

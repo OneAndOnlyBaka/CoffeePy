@@ -3,6 +3,7 @@ import datetime
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.utils import timezone
 from django.utils.translation import gettext_lazy
 
 
@@ -224,6 +225,12 @@ class CoffeeMachine(models.Model):
     photo = models.BinaryField(null=True, blank=True, editable=False)
     photo_type = models.CharField(max_length=20, blank=True)
     photo_digest = models.CharField(max_length=16, blank=True)
+    # Machine care (coffee/care.py): whether members may start it at the kiosk - the keys are free meanwhile, so
+    # it is the admin's choice -, and the one that runs.
+    care_by_members = models.BooleanField(default=False)
+    care_since = models.DateTimeField(null=True, blank=True, editable=False)
+    care_until = models.DateTimeField(null=True, blank=True, editable=False)
+    care_by = models.CharField(max_length=150, blank=True, editable=False)
 
     @classmethod
     def current(cls):
@@ -236,3 +243,6 @@ class CoffeeMachine(models.Model):
     @property
     def configured(self) -> bool:
         return self.enabled and bool(self.address)
+
+    def in_care(self, now=None) -> bool:
+        return self.configured and self.care_since is not None and (now or timezone.now()) < self.care_until

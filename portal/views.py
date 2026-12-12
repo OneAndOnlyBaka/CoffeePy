@@ -369,7 +369,7 @@ def _choices(member):
 def _turn_context(member):
     line = turns.advance()
     turn = next((t for t in line if t.member_id == member.pk), None)
-    ctx = {"member": member, "turn": turn, "available": machine.brewing_available(),
+    ctx = {"member": member, "turn": turn, "available": machine.brewing_available(), "care": machine.in_care(),
            "holder": line[0] if line and line[0].state != MachineTurn.WAITING else None,
            "waiting": [t for t in line if t.state == MachineTurn.WAITING]}
     if turn is not None:

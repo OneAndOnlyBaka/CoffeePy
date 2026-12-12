@@ -395,6 +395,23 @@ nur. Macht die Maschine den Kaffee nicht, sagt der Kiosk warum, und es wird nich
 die die Maschine gar nicht macht (Tee, ein Keks – im Dashboard als *ohne die Kaffeemaschine*
 markiert), werden wie immer sofort gebucht.
 
+**Doch nicht?** Solange die Maschine zubereitet, stoppt eine Taste **an der Maschine** den Bezug – auch
+wenn ihre Tasten sonst gesperrt sind. Gebucht wird er trotzdem, weitere Tassen werden nicht gemacht. Bei
+mehreren Tassen gibt es am Kiosk außerdem **Abbrechen**: Die laufende Tasse wird noch fertig, die
+übrigen werden weder gemacht noch gebucht.
+
+**Reinigen, entkalken, Filter wechseln:** Tippe auf den Ring oben rechts, dann auf **Maschine reinigen oder
+entkalken**, und leg deine Karte auf (nur, wenn ein Admin das für Mitglieder freigeschaltet hat). Die Tasten
+der Maschine sind dann frei, und am Kiosk und am Handy kann so lange nichts bei ihr bestellt werden. Wer schon
+ansteht, behält seinen Platz. Kaffee, den du in dieser Zeit an der Maschine machst, wird nicht gebucht. Bist du
+fertig, tippe auf den gelben Balken und auf **Pflege ist fertig**. Vergisst du das, endet die Pflege nach einer
+Stunde von selbst, oder später, wenn die Maschine dann noch ein laufendes Programm meldet.
+
+Was die Maschine macht, wird **nie ohne sie gebucht**. Ist sie noch nicht bereit – zum Beispiel direkt
+nach dem vorigen Kaffee – oder nicht verbunden, zeigt **Jetzt bestellen** *Warten auf die Maschine*, und
+die Tasse kommt von selbst, sobald sie bereit ist. Ist sie nach drei Minuten nicht verbunden, gibt der
+Kiosk auf, und es wird nichts gebucht.
+
 Auf dem Startbildschirm stehen die **Gratisprodukte**, die der Admin freigegeben hat, zum Beispiel
 heißes Wasser: ohne Karte, ohne Buchung, bis zu fünf Stück. Sind die Tasten der Maschine gesperrt,
 ist das der einzige Weg dorthin.
@@ -844,8 +861,13 @@ Gerät startet ihn dann selbst neu, und die Seite zeigt, wie oft das schon war. 
 **USB-Bluetooth-Stick** vermeidet all das.
 
 **Tasten der Maschine sperren**: Solange CoffeePy verbunden ist, lässt sich nichts an der
-Strichliste vorbei beziehen. Geht die Verbindung verloren, entsperrt sich die Maschine innerhalb
+Strichliste vorbei beziehen. Nur während eines Bezugs sind sie frei, damit man ihn stoppen kann. Geht die Verbindung verloren, entsperrt sich die Maschine innerhalb
 einer Minute von selbst.
+
+**Maschinenpflege**: Zum Reinigen, Entkalken oder für einen neuen Filter gibt **Maschine reinigen oder
+entkalken** die Tasten frei und hält die Bestellungen an, **Pflege ist fertig** beendet das. Mit **Mitglieder
+dürfen die Maschinenpflege starten** können sie das auch am Kiosk, mit ihrer Karte. Ab Werk ist das aus: Was
+solange an der Maschine gemacht wird, wird nicht gebucht. Wer die Pflege gestartet hat, steht im Protokoll.
 
 **Produkte und Kaffeesorten** ordnet jedem Produkt der Maschine die Sorte zu, als die es am Kiosk
 verkauft wird; **Als neue Sorte** legt sie an. Eine Sorte, zu der kein Produkt mehr gehört, wird nicht
@@ -1100,7 +1122,7 @@ Freitagnacht läuft bis Samstagmorgen nach den Zeiten unter der Woche, und nach 
 ausgeschalteten Sonntag kommt der Kiosk am Montag zu *Wieder an ab*. In der Nacht werden Karten an der
 Maschine **nicht gebucht** – auch nicht nachträglich am Morgen. Mit *Auch ausschalten, solange die
 Kaffeemaschine aus ist* wird der Kiosk zusätzlich dunkel, sobald die Maschine fünf Minuten weg ist –
-von Hand ausgeschaltet oder von ihrem eigenen Timer – und kommt etwa zwei Minuten nach dem Einschalten
+von Hand ausgeschaltet oder von ihrem eigenen Timer – und kommt spätestens etwa drei Minuten nach dem Einschalten
 wieder; auch dazwischen wird nichts gebucht. Das Handy-Portal, die Backups
 und das Dashboard laufen weiter. Eine Änderung greift innerhalb einer Minute; sie steht als
 *night.update* im **Protokoll**.
@@ -1445,7 +1467,7 @@ der Kiosk mit dem **DE/EN**-Knopf, Handys und PCs oben rechts im Portal und im D
 | Der Kiosk zeigte kurz „Aw, Snap!“ (oder wurde weiß) und kam dann von selbst wieder. | Der Browser des Kiosks ist beim Laden der Seite abgestürzt – der Browser von Raspberry Pi OS tut das ab und zu, meist direkt nach einem Update oder einer Wiederherstellung. Das Gerät merkt es innerhalb von Sekunden und lädt die Seite neu; dabei geht nichts verloren. |
 | Der Kiosk war kurz schwarz und startete neu. | Das Gerät hat einen hängenden Kiosk oder die App selbst neu gestartet (siehe [Wenn der Kiosk hängt](#wenn-der-kiosk-hängt)); das **Protokoll** sagt, was es war. Passiert das öfter, steht dort, wo es hakt. |
 | *Kartenleser nicht verfügbar* | Kabel des Lesers prüfen und das Gerät neu starten. |
-| Am Kiosk steht die Kaffeemaschine auf *nicht verbunden*. | Unter **Kaffeemaschine** nachsehen: Ist die Maschine an und in Reichweite, und ist keine JURA-App auf einem Handy mit ihr verbunden? Bis dahin bucht der Kiosk aus der Strichliste. |
+| Am Kiosk steht die Kaffeemaschine auf *nicht verbunden*. | Unter **Kaffeemaschine** nachsehen: Ist die Maschine an und in Reichweite, und ist keine JURA-App auf einem Handy mit ihr verbunden? Bis dahin kann niemand bestellen, was die Maschine macht, und es wird nichts dafür gebucht. Bleibt sie länger weg, stell dort keine Kaffeemaschine ein: Dann bucht der Kiosk wieder aus der Strichliste. |
 | Nach **Jetzt bestellen** kommt kein Tassen-Bildschirm, sondern *Du bist angestellt*. | Die Maschine ist belegt, oder jemand steht vor dir in der Warteschlange. Bist du dran, leg die Karte wieder auf. |
 | *Deine Zeit ist um* | Die 60 Sekunden für **Start** sind abgelaufen, es wurde nichts gebucht. Einfach neu bestellen. |
 | Eine Karte wird nicht erkannt. | Karte flach und ruhig auflegen; eine Karte, die als ausgeschieden markiert ist, wird abgewiesen. |

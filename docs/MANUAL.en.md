@@ -373,6 +373,22 @@ the machine doesn't make the coffee, the kiosk says why and nothing is booked. S
 doesn't make at all (tea, a biscuit – marked *without the coffee machine* in the dashboard) are booked
 straight away, as ever.
 
+**Changed your mind?** While the machine is making it, a key **on the machine** stops the coffee – even if
+its keys are otherwise locked. It is booked all the same, and no further cups are made. With several cups
+the kiosk also offers **Cancel**: the cup under way is finished, the others are neither made nor booked.
+
+**Cleaning, descaling, changing the filter:** tap the ring at the top right, then **Clean or descale the
+machine**, and tap your card (only if an admin allows members to do this). The machine's keys are then free, and
+nothing can be ordered from it at the kiosk or on the phone meanwhile. Whoever is in line keeps their place.
+Coffee you make at the machine in that time is not booked. When you are done, tap the yellow bar and **Care is
+done**. If you forget, the care ends by itself after an hour, or later if the machine still reports a running
+programme then.
+
+What the machine makes is **never booked without it**. If it isn't ready yet – just after the previous
+coffee, say – or not connected, **Order now** shows *Waiting for the machine*, and the cup screen follows
+by itself once it is ready. If it isn't connected within three minutes, the kiosk gives up and nothing is
+booked.
+
 The start screen offers the **free products** the admin has released, hot water for instance: no card,
 no booking, up to five of them. With the machine's keys locked, this is the only way to get them.
 
@@ -788,8 +804,14 @@ The Pi's built-in radio shares its chip with the WiFi the device runs for the ph
 the machine drops now and then, and the chip can get stuck – the device then restarts it by itself, and
 the page says how often that happened. A **USB Bluetooth stick** avoids all of it.
 
-**Lock the machine's own keys**: nothing can be brewed past the tally while CoffeePy is connected. If
-the connection is lost, the machine unlocks itself within a minute.
+**Lock the machine's own keys**: nothing can be brewed past the tally while CoffeePy is connected. Only
+while a coffee is being made are they free, so it can be stopped. If the connection is lost, the machine
+unlocks itself within a minute.
+
+**Machine care**: for cleaning, descaling or a new filter, **Clean or descale the machine** unlocks the keys and
+holds the orders, **Care is done** ends it. With **Members may start the machine care** they can do so at the
+kiosk as well, with their card. It is off by default: what is made at the machine meanwhile is not booked. Who
+started the care is in the audit log.
 
 **Products and coffee sorts** assigns each of the machine's products the sort it is sold as at the
 kiosk; **As a new sort** creates it. A sort no product belongs to any more is no longer offered – unless
@@ -1028,7 +1050,7 @@ weekday times, and after a Sunday that was off all day the kiosk comes back on M
 again from*. At night, cards at the machine are **not booked** – not later in the morning
 either. With *Also switch it off while the coffee machine is off* the kiosk also goes dark once the
 machine has been gone for five minutes – switched off by hand or by its own timer – and comes back
-within about two minutes of switching it on; taps in between aren't booked either. The phone portal, the backups and the dashboard keep running. A change takes effect
+within about three minutes of switching it on at the latest; taps in between aren't booked either. The phone portal, the backups and the dashboard keep running. A change takes effect
 within a minute and shows up in the **Audit log** as *night.update*.
 
 **System time**: only needed when the clock module is missing or wrong. The new time is
@@ -1358,7 +1380,7 @@ with its **DE/EN** button, phones and PCs at the top right of the portal and of 
 | The kiosk briefly showed "Aw, Snap!" (or went white) and then came back by itself. | The kiosk's browser crashed while loading the page – the browser of Raspberry Pi OS does that now and then, mostly right after an update or a restore. The device notices within seconds and reloads the page; nothing is lost. |
 | The kiosk went black for a moment and started again. | The device restarted a hanging kiosk or the app by itself (see [When the kiosk hangs](#when-the-kiosk-hangs)); the **Audit log** says which. If it happens often, that is where to look for why. |
 | *Card reader not available* | Check the reader's cable and restart the device. |
-| The kiosk shows the coffee machine as *not connected*. | See **Coffee machine**: is the machine on and within range, and is no JURA app on a phone connected to it? Until then the kiosk books from the tally. |
+| The kiosk shows the coffee machine as *not connected*. | See **Coffee machine**: is the machine on and within range, and is no JURA app on a phone connected to it? Until then nobody can order what the machine makes, and nothing is booked for it. If it stays away for longer, set no coffee machine there: the kiosk then books from the tally again. |
 | After **Order now** you get *You are in line* instead of the cup screen. | The machine is taken, or someone is ahead of you in line. When it is your turn, tap your card again. |
 | *Your turn is over* | The 60 seconds for **Start** ran out, nothing was booked. Just order again. |
 | A card isn't recognised. | Hold it flat and still; a card marked as departed is turned away. |

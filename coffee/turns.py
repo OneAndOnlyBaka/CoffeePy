@@ -15,6 +15,9 @@ from coffee import machine
 from coffee.models import MachineDispense, MachineTurn
 
 TURN_SECONDS = 60
+# How long a turn waits for a machine that isn't connected. The bridge looks for one that is switched off every two
+# minutes (coffee-machine/bridge.py ABSENT_PAUSE): switched on after ordering, it is found in time.
+MACHINE_WAIT = 180
 # Finished turns are only there for the day's numbers and "it was booked" on the phone.
 KEEP_SECONDS = 24 * 3600
 
@@ -54,8 +57,20 @@ def advance(now=None) -> list[MachineTurn]:
             elif turn.state == MachineTurn.CALLED and now >= deadline(turn):
                 _finish(turn, MachineTurn.EXPIRED, now)
         turns = [t for t in turns if t.state in MachineTurn.ACTIVE]
+        current = machine.status() if turns else None
+        # While it is being cared for (coffee/care.py) everyone keeps their place, however long that takes.
+        if turns and not current["connected"] and not current["care"]:
+            # Away since it was lost - or since they ordered, if it was away then: after MACHINE_WAIT whoever
+            # waits is told so. Nothing was booked.
+            lost = current["state"].get("lost_at") or 0
+            if current["machine"].care_until is not None:
+                lost = max(lost, current["machine"].care_until.timestamp())
+            for turn in turns:
+                if turn.state == MachineTurn.WAITING and now.timestamp() - max(turn.created_at.timestamp(), lost) >= MACHINE_WAIT:
+                    _finish(turn, MachineTurn.EXPIRED, now, "unreachable")
+            turns = [t for t in turns if t.state in MachineTurn.ACTIVE]
         holder = next((t for t in turns if t.state != MachineTurn.WAITING), None)
-        if holder is None and turns and machine.brewing_available() and not machine_busy(now):
+        if holder is None and turns and machine.takes_orders() and not machine_busy(now):
             holder = turns[0]
             holder.state, holder.called_at = MachineTurn.CALLED, now
             holder.save(update_fields=["state", "called_at"])
@@ -108,13 +123,18 @@ def claim(turn: MachineTurn, now=None):
 
 def start(turn: MachineTurn, source) -> MachineDispense | None:
     """Start pressed: the brew of the turn's choice, if it is still this turn's. None when not (the
-    minute ran out, or the machine can't make it any more)."""
+    minute ran out, or the machine can't make it any more) - and while the machine isn't connected or ready:
+    then the turn waits for it again, in its old place."""
     with transaction.atomic():
         turn = MachineTurn.objects.select_for_update().filter(pk=turn.pk, state=MachineTurn.CALLED).first()
         if turn is None or timezone.now() >= deadline(turn):  # ran out before a poll noticed
             return None
         product = machine.product_for(turn.coffee_sort)
-        if product is None or not machine.brewing_available():
+        if product is None:
+            return None
+        if not machine.takes_orders():
+            turn.state, turn.called_at = MachineTurn.WAITING, None
+            turn.save(update_fields=["state", "called_at"])
             return None
         dispense = machine.request_brew(product, turn.member, turn.coffee_sort, source,
                                         options=turn.options, count=turn.count)

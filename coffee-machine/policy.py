@@ -124,6 +124,32 @@ def at_rest(phase: str) -> bool:
     return phase in ("idle", "done")
 
 
+# At rest this long without "coffee_ready": a model that never says it is taken for ready.
+READY_SILENT = 60.0
+
+
+class Readiness:
+    """Whether the machine can take the next brew (`ready` in the state; the app calls nobody before): at rest,
+    and it says "coffee_ready" - READY_PAUSE after a product, as the message of before it lingers."""
+
+    def __init__(self, now):
+        self.rest_since = now - READY_PAUSE  # just connected: no product to wait out
+
+    def update(self, phase, alert_keys, now) -> bool:
+        if not at_rest(phase):
+            self.rest_since = None
+            return False
+        if self.rest_since is None:
+            self.rest_since = now
+        rested = now - self.rest_since
+        return rested >= READY_PAUSE and ("coffee_ready" in alert_keys or rested >= READY_SILENT)
+
+
+# A brew that ended below this was stopped at the machine: all that ran to their end had said 90 or 100
+# (17 in a row), the one stopped by a key 10 (2026-12-11).
+STOPPED_BELOW_PERCENT = 80
+
+
 class BrewChain:
     """The cups of one `brew` with `count` > 1, one request id each. `step` is fed what happened
     and says what to do next:
@@ -131,8 +157,9 @@ class BrewChain:
         ("start", request_id)          - brew the next cup now
         ("fail", request_id, reason)   - a cup that won't be made (reported as brew_failed)
 
-    A failed cup ends the chain: the jug is wrong from there on, and whoever stands at the machine
-    has to see to it (a blocking alert says what). Cups already made stay made - and booked."""
+    A cup stopped at the machine ends the chain - nobody wants the next one to start then. So does a failed
+    one: the jug is wrong from there on, and whoever stands at the machine has to see to it (a blocking
+    alert says what). Cups already made stay made - and booked."""
 
     def __init__(self, request_ids, product, options, source):
         self.ids = list(request_ids)
@@ -156,6 +183,8 @@ class BrewChain:
                 actions += self._fail_rest("previous cup failed: " + str(event.get("reason", "")))
             elif event["type"] == "brew_done":
                 self.done_at = now
+                if event.get("percent", 100) < STOPPED_BELOW_PERCENT:
+                    actions += self._fail_rest("stopped")
         if self.over or busy or self.done_at is None or self.started >= len(self.ids):
             if self.started >= len(self.ids) and not busy and self.done_at is not None:
                 self.over = True
@@ -175,6 +204,10 @@ class BrewChain:
 
     def lost(self):
         return self._fail_rest("disconnected")
+
+    def stop(self):
+        """Stopped by whoever ordered it: the cup that runs runs on, the rest isn't made."""
+        return self._fail_rest("stopped")
 
     def _fail_rest(self, reason):
         if self.over:

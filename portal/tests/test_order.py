@@ -96,7 +96,7 @@ class PortalOrderTestCase(TestCase):
     def test_without_the_machine_the_kiosk(self):
         self.connect(connected=False)
         page = self.post(action="join", choice=str(self.kaffee.pk))
-        self.assertContains(page, "right now you order at the kiosk")
+        self.assertContains(page, "try again in a moment")
         self.assertFalse(MachineTurn.objects.exists())
 
     def test_not_before_the_privacy_notice(self):

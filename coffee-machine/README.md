@@ -49,9 +49,9 @@ All payloads JSON; `<prefix>` defaults to `coffeemachine`.
 |---|---|---|---|
 | `status` | bridge | yes (also last will) | `online` / `offline` / `disabled` (plain text) |
 | `config` | app | yes | `{"driver", "address", "block_manual"}` |
-| `cmd` | app | no | `{"id", "action": "scan" \| "brew" \| "refresh", "product", "options", "source", "request_ids"}` |
+| `cmd` | app | no | `{"id", "action": "scan" \| "brew" \| "stop" \| "refresh", "product", "options", "source", "request_ids"}` |
 | `scan` | bridge | no | `{"id", "devices": [{"address", "name", "rssi", "article", "model"}], "error"}` |
-| `state` | bridge | yes | `{"connected", "model", "article", "firmware", "alerts": [...], "blocking": [...], "locked", "progress": {"phase", "product", "percent", "water_ml", "strength"}, "error", "missing_since", "driver", "address", "block_manual", "updated"}` |
+| `state` | bridge | yes | `{"connected", "model", "article", "firmware", "alerts": [...], "blocking": [...], "locked", "ready", "progress": {"phase", "product", "percent", "water_ml", "strength"}, "error", "missing_since", "lost_at", "driver", "address", "block_manual", "updated"}` |
 | `event` | bridge | no | `{"type", "request_id", "source", "product", "water_ml", "strength", "temperature", "percent", "reason", "cup", "of", "time"}` |
 | `counters` | bridge | yes | `{"total", "products": {"<code>": n}, "maintenance": {"counters": {...}, "percent": {...}}, "taken"}` |
 | `products` | bridge | yes | `{"article", "model", "products": [{"code", "name", "strokes", "water_ml", "strength", "brewable", "recipe"}]}` |
@@ -68,6 +68,14 @@ All payloads JSON; `<prefix>` defaults to `coffeemachine`.
 - `missing_since`: Unix time since which scans haven't found the machine at all - switched off, by hand or by its
   own timer; `null` once connected again. Other failures (a stuck radio) leave it as it was. The app's kiosk night
   can follow it (dashboard → System → Night rest).
+- `lost_at`: Unix time the connection last dropped, `null` while connected - and after the bridge started, when it
+  never had one. The app's line for the machine waits for it from then on.
+- `ready`: the next brew can start - nothing being made and the machine says `coffee_ready` (the E6 ~30 s after a
+  product), or has been at rest for a minute without ever saying so.
+- The keys are unlocked while the machine makes a product, so a key there can stop it (tried on an E6, 2026-12-11:
+  it ended at 10 percent), and locked again right after. A cup of a chain stopped like that ends the chain.
+- The keys are never locked while the machine is busy with anything, a care programme included.
+- `stop` (`id`: one of a chain's): fails the chain's cups that haven't started (`stopped`); the running one goes on.
 - **Several cups in a row:** `request_ids` (one per cup) makes a `brew` that many cups of the same recipe,
   into one big cup or a jug - CoffeePy's "my coffees". The next starts once the machine is idle and says
   `coffee_ready` again (or 30 s later, for a model that doesn't); each cup has its own `brew_started`/

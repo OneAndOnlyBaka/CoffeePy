@@ -69,7 +69,7 @@ on every poll until the stage (or, while brewing, heating vs. making) changes - 
 no seconds: the cup's animation runs in CSS, the countdown in countdown.js from a fixed deadline.
 {% endcomment %}
 <div class="panel-card brew-card stage-{{ stage }}">
-    <h1 class="panel-header">{% if member %}{% blocktranslate trimmed with name=member.display_name %}Hi {{ name }}!{% endblocktranslate %}{% else %}{{ product_name }}{% endif %}</h1>
+    <h1 class="panel-header">{% if member %}{% blocktranslate trimmed with name=member.display_name %}Hi {{ name }}!{% endblocktranslate %}{% elif product_name %}{{ product_name }}{% else %}{% translate "Machine care" %}{% endif %}</h1>
     <div class="panel-body brew-body">
         {% comment %}The wait screen's cup (scripts/make_wait_gifs.py): standing empty under the spout, then
         filling. The GIF starts with the one swap from heating to pouring, as it should.{% endcomment %}
@@ -87,10 +87,14 @@ no seconds: the cup's animation runs in CSS, the countdown in countdown.js from 
             <p class="msg warning">{% translate "Better do this first, before you start:" %}</p>
             <ul class="brew-tasks">{% for task in tasks %}<li>{{ task }}</li>{% endfor %}</ul>
             {% endif %}
+            {% elif stage == "brewing" and stopping %}
+            <h2>{% translate "The other cups aren't made." %}</h2>
+            <p>{% translate "This one is still being made. To stop it as well, press a key on the machine - it is booked either way." %}</p>
             {% elif stage == "brewing" %}
             <h2>{% if phase == "heating" %}{% translate "The machine is getting ready ..." %}{% else %}{% blocktranslate trimmed with sort=product_name %}Your {{ sort }} is on its way{% endblocktranslate %}{% endif %}</h2>
             {% if cup %}<p class="brew-cups">{% blocktranslate trimmed with cup=cup count=count %}Cup {{ cup }} of {{ count }}{% endblocktranslate %}</p>{% endif %}
             <p>{% translate "Leave the cup where it is until the machine is done." %}</p>
+            <p>{% if free %}{% translate "To stop it, press a key on the machine." %}{% else %}{% translate "To stop it, press a key on the machine - it is booked all the same." %}{% endif %}</p>
             {% if tasks %}
             {% comment %}Not now: pulling the tank or the grounds container stops the machine.{% endcomment %}
             <p class="msg warning">{% translate "Right after, please:" %}</p>
@@ -100,15 +104,33 @@ no seconds: the cup's animation runs in CSS, the countdown in countdown.js from 
             <h2>{% if made %}{% blocktranslate trimmed with made=made count=count %}{{ made }} of {{ count }} made and booked{% endblocktranslate %}{% else %}{% translate "Nothing was booked" %}{% endif %}</h2>
             <p class="msg error">{{ reason }}</p>
             {% if blocking %}<ul class="brew-tasks">{% for task in blocking %}<li>{{ task }}</li>{% endfor %}</ul>{% endif %}
+            {% elif stage == "care_card" %}
+            <h2>{% translate "Now tap your card" %}</h2>
+            <p>{% translate "Then the machine's keys are free for cleaning and descaling, and nothing is ordered from it until you are done." %}</p>
+            {% elif stage == "care_started" %}
+            <h2>{% translate "The machine is yours" %}</h2>
+            <p>{% translate "Its keys are free in a few seconds. Please only clean or descale - coffee made now isn't booked." %}</p>
+            <p>{% translate "When you are done, tap the yellow bar on this screen." %}</p>
             {% elif stage == "done_free" %}
             <h2>{% translate "Enjoy!" %}</h2>
             {% elif stage == "queued" %}
             {% comment %}coffee/turns.py: in line for the machine. Changes only when the line moves; called
             while still here, the screen goes straight on to the cup (views._brew_tick).{% endcomment %}
+            {% if care %}
+            <h2>{% translate "The machine is being cleaned or descaled" %}</h2>
+            <p class="brew-cups">{% blocktranslate trimmed with number=number %}You keep your place - No. {{ number }}{% endblocktranslate %}</p>
+            <p>{% translate "Nothing is booked until your coffee is made." %}</p>
+            {% elif not ahead %}
+            <h2>{% translate "Waiting for the machine …" %}</h2>
+            <p class="brew-cups">{% if connected %}{% translate "It is getting ready - one moment." %}{% else %}{% translate "It isn't connected right now. If it is switched off, switch it on." %}{% endif %}</p>
+            <p>{% if count > 1 %}{% blocktranslate trimmed with sort=product_name count=count %}{{ count }} × {{ sort }}{% endblocktranslate %}{% else %}{{ product_name }}{% endif %}</p>
+            <p>{% translate "Stay here: once it is ready, put your cup under it. Nothing is booked until your coffee is made." %}</p>
+            {% else %}
             <h2>{% blocktranslate trimmed with number=number %}You are in line - No. {{ number }}{% endblocktranslate %}</h2>
-            <p class="brew-cups">{% if ahead %}{% blocktranslate trimmed with n=ahead %}Before you: {{ n }}{% endblocktranslate %}{% else %}{% translate "You are next" %}{% endif %}</p>
+            <p class="brew-cups">{% blocktranslate trimmed with n=ahead %}Before you: {{ n }}{% endblocktranslate %}</p>
             <p>{% if count > 1 %}{% blocktranslate trimmed with sort=product_name count=count %}{{ count }} × {{ sort }}{% endblocktranslate %}{% else %}{{ product_name }}{% endif %}</p>
             <p>{% blocktranslate trimmed with seconds=turn_seconds %}When it is your turn, tap your card again - or start it on your phone. You then have {{ seconds }} seconds.{% endblocktranslate %}</p>
+            {% endif %}
             {% endif %}
         </div>
     </div>
@@ -117,6 +139,22 @@ no seconds: the cup's animation runs in CSS, the countdown in countdown.js from 
         <button type="button" class="danger" hx-post="{% url 'kiosk:turn_leave' %}" hx-target="#panel" hx-swap="innerHTML">✕ {% translate "Give up my place" %}</button>
         {% blocktranslate trimmed with seconds="{s}" asvar queued_text %}Back in {{ seconds }}s{% endblocktranslate %}<span class="countdown" data-deadline="{{ brew_deadline_ms|unlocalize }}" data-text="{{ queued_text|force_escape }}"></span>
         <button type="button" class="success primary-action" hx-post="{% url 'kiosk:machine_cancel' %}" hx-target="#panel" hx-swap="innerHTML">✓ {% translate "OK" %}</button>
+    </div>
+    {% endif %}
+    {% if stage == "care_card" %}
+    <div class="action-row panel-footer">
+        <button type="button" class="danger" hx-post="{% url 'kiosk:machine_cancel' %}" hx-target="#panel" hx-swap="innerHTML">✕ {% translate "Cancel" %}</button>
+        {% blocktranslate trimmed with seconds="{s}" asvar care_text %}Back in {{ seconds }}s{% endblocktranslate %}<span class="countdown" data-deadline="{{ brew_deadline_ms|unlocalize }}" data-text="{{ care_text|force_escape }}"></span>
+    </div>
+    {% elif stage == "care_started" %}
+    <div class="action-row panel-footer">
+        <button type="button" class="success primary-action" hx-post="{% url 'kiosk:machine_cancel' %}" hx-target="#panel" hx-swap="innerHTML">✓ {% translate "OK" %}</button>
+    </div>
+    {% endif %}
+    {% if stage == "brewing" and count > 1 and not stopping %}
+    <div class="action-row panel-footer">
+        <button type="button" class="danger" hx-post="{% url 'kiosk:machine_stop' %}" hx-target="#panel" hx-swap="innerHTML">✕ {% translate "Cancel" %}</button>
+        <p class="footer-hint">{% translate "Cancel: the machine makes this cup, but none after it." %}</p>
     </div>
     {% endif %}
     {% if stage == "cup" %}
