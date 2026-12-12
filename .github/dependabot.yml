@@ -1,10 +1,15 @@
 # Weekly PRs for what the build depends on, so the CI audit (ci.yml, job "audit") stays green
 # by small steps instead of turning red all at once. Each PR runs the full CI - tests on SQLite
 # and PostgreSQL, the audit, the lint - before anything is merged.
+#
+# They go to develop, where the work happens: against master the same updates were made twice.
+# GitHub reads this file from master only, and opens security updates against master regardless.
+# Patch and minor updates merge themselves (dependabot-auto-merge.yml).
 version: 2
 updates:
   - package-ecosystem: pip
     directory: /
+    target-branch: develop
     schedule: {interval: weekly}
     groups:
       python: {patterns: ["*"]}
@@ -16,11 +21,13 @@ updates:
         update-types: ["version-update:semver-major"]
   - package-ecosystem: pip
     directory: /nfc-cardreader
+    target-branch: develop
     schedule: {interval: weekly}
     groups:
       nfc-bridge: {patterns: ["*"]}
   - package-ecosystem: pip
     directory: /coffee-machine
+    target-branch: develop
     schedule: {interval: weekly}
     groups:
       machine-bridge: {patterns: ["*"]}
@@ -28,6 +35,7 @@ updates:
   # The python base image of the app, the test image and the bridges.
   - package-ecosystem: docker
     directories: ["/", "/nfc-cardreader", "/coffee-machine"]
+    target-branch: develop
     schedule: {interval: weekly}
     ignore:
       # A Python minor version is a decision (Django has to support it), not a weekly update.
@@ -40,6 +48,7 @@ updates:
   # database - never a weekly update.
   - package-ecosystem: docker-compose
     directories: ["/", "/nfc-cardreader"]
+    target-branch: develop
     schedule: {interval: weekly}
     ignore:
       # "*": here it is "library/postgres" - a plain "postgres" let PR #17 (16 -> 18) through.
@@ -49,6 +58,7 @@ updates:
   # The actions, pinned to commits in the workflows - Dependabot moves the pin and its comment.
   - package-ecosystem: github-actions
     directory: /
+    target-branch: develop
     schedule: {interval: weekly}
     groups:
       actions: {patterns: ["*"]}
