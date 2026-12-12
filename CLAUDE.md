@@ -434,7 +434,8 @@ mind before changing it:
   `/sys/kernel/debug/dri/0/state`, a KMS screenshot only shows the last buffer. With `follow_machine` the night
   is also on while the coffee machine is switched off: the bridge's state carries `missing_since`, believed while
   the bridge keeps saying so (`BRIDGE_FRESH_SECONDS`), dark after `MACHINE_OFF_SECONDS`; the listener writes
-  night.json the moment it changes, and the session asks every 10 s while dark - measured 16-22 s from the
+  night.json the moment it changes, and the session asks every 10 s while dark (the bridge looks for a machine that is
+  gone with short scans every `ABSENT_PAUSE`: the radio sticks at scan starts) - measured 16-22 s from the
   machine back to the kiosk. The watchdog leaves the kiosk alone then, and also a browser
   younger than its stale limit (the morning's, with the evening's heartbeat). Taps at night are
   never booked: `kiosk.views.index` starts every page load at the newest scan. Measured on the

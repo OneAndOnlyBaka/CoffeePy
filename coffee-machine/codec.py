@@ -94,7 +94,10 @@ def maintenance(counter_frame: bytes, percent_frame: bytes, counter_names, perce
 def advertisement(data: bytes) -> tuple[int, int] | None:
     """(key, article number) from the manufacturer data 0x00AB - None if it is missing or short,
     which happens: some advertisements arrive without it, the next one carries it again. The key is
-    not fixed (it changed between two sessions of the same dongle), so it is read at every connect."""
+    not fixed (it changed between two sessions of the same dongle), so it is read at every connect.
+    Article 0 isn't believed either: one came right after the Pi's radio was reset (2026-11-29), and the
+    session it started knew no products, locked nothing and spoke with whatever key came with it."""
     if not data or len(data) < 6:
         return None
-    return data[0], int.from_bytes(data[4:6], "little")
+    article = int.from_bytes(data[4:6], "little")
+    return (data[0], article) if article else None
