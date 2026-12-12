@@ -84,6 +84,12 @@ if $NIGHT_CHECK >/dev/null 2>&1; then
     rm -f "$STATE/kiosk-restarted"
     exit 0
 fi
+# Just over: the session notices within seconds and starts the browser itself. night.json only changes when the
+# night does (dashboard/night.py) - the coffee machine switched on again ended one 4 s before this ran, and it
+# restarted the kiosk the session was about to start (2026-12-12).
+if [ -f "$STORAGE/night.json" ] && [ $((NOW - $(stat -c %Y "$STORAGE/night.json"))) -lt "$STALE" ]; then
+    exit 0
+fi
 # No heartbeat file at all: no kiosk browser has ever polled this stack - nothing to judge.
 [ -f "$STORAGE/kiosk-heartbeat" ] || exit 0
 age=$((NOW - $(stat -c %Y "$STORAGE/kiosk-heartbeat")))

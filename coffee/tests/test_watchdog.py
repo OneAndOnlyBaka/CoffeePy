@@ -118,6 +118,15 @@ class WatchdogTestCase(SimpleTestCase):
             self.run_once(WATCHDOG_NIGHT_CHECK="true")
         self.assertEqual(self.restarts(), ["restart coffeepy.service"])
 
+    def test_a_night_that_just_ended_gets_its_time(self):
+        """The coffee machine switched on again: the session starts the browser itself, within seconds."""
+        self.beat(5000)
+        night = self.storage / "night.json"
+        night.write_text("{}")
+        self.assertEqual(self.run_once(), [])
+        os.utime(night, (time.time() - 600, time.time() - 600))
+        self.assertEqual(self.run_once(), ["restart getty@tty1.service"])  # long over: the browser should poll
+
     def test_a_browser_still_starting_gets_its_time(self):
         self.beat(6 * 3600)  # the morning: the last heartbeat is the evening's
         bin_dir = self.root / "bin"
