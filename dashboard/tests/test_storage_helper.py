@@ -158,6 +158,11 @@ class StorageHelperTestCase(SimpleTestCase):
         path = self.storage / "events.jsonl"
         return [json.loads(line)["action"] for line in path.read_text().splitlines()] if path.exists() else []
 
+    def events_details(self, action):
+        path = self.storage / "events.jsonl"
+        rows = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+        return [row["details"] for row in rows if row["action"] == action]
+
     def set_up(self):
         self.host.plug("/dev/sda", serial="S1")
         self.request("format", path="/dev/sda", serial="S1", requested_by="boss")
@@ -416,6 +421,63 @@ class StorageHelperTestCase(SimpleTestCase):
         self.assertEqual(self.events().count("bluetooth.reset"), 2)
         self.request("bluetooth", enabled=True, onboard=False)  # a USB stick: the Pi's own radio isn't watched
         self.assertFalse(self.helper.watch_onboard_bluetooth(5000))
+
+    def watch_with(self, kernel):
+        """The UART driver with one device, and a kernel log of (time, line) read from a moment on."""
+        driver = self.root / "hci_uart_bcm"
+        (driver / "serial0-0").mkdir(parents=True)
+        kernel_log = lambda since: "".join(line + "\n" for at, line in kernel if at >= since)  # noqa: E731
+        for name, value in (("SYS_SERIAL_BT", driver), ("kernel_log", kernel_log)):
+            patcher = mock.patch.object(self.helper, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        patcher = mock.patch.object(self.helper.time, "sleep")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.request("bluetooth", enabled=True, onboard=True)
+        return driver
+
+    def test_a_reset_that_fails_is_tried_again(self):
+        """2026-11-29: the reset at 05:41 failed, said so during the pause after it - and nothing else came."""
+        (self.adapters / "hci0").mkdir(parents=True)
+        kernel = []
+        self.watch_with(kernel)
+        self.assertFalse(self.helper.watch_onboard_bluetooth(1000))
+        kernel.append((1050, "Bluetooth: hci0: command 0x0406 tx timeout"))
+        self.assertTrue(self.helper.watch_onboard_bluetooth(1060))
+        kernel.append((1065, "Bluetooth: hci0: BCM: Reading local name failed (-110)"))
+        self.assertFalse(self.helper.watch_onboard_bluetooth(1090))  # in the pause: read later, not dropped
+        self.assertFalse(self.helper.watch_onboard_bluetooth(1300))
+        self.assertTrue(self.helper.watch_onboard_bluetooth(1060 + self.helper.BT_RESET_SECONDS))
+        self.assertIn("Reading local name failed (-110)", self.events_details("bluetooth.reset")[-1])
+        # garbled frames alone are not stuck
+        kernel.append((1700, "Bluetooth: hci0: Frame reassembly failed (-84)"))
+        self.assertFalse(self.helper.watch_onboard_bluetooth(1060 + 2 * self.helper.BT_RESET_SECONDS))
+
+    def test_no_adapter_for_two_minutes_is_stuck_too(self):
+        self.watch_with([])
+        self.assertFalse(self.helper.watch_onboard_bluetooth(1000))
+        self.assertFalse(self.helper.watch_onboard_bluetooth(1000 + self.helper.BT_MISSING_SECONDS - 1))
+        self.assertTrue(self.helper.watch_onboard_bluetooth(1000 + self.helper.BT_MISSING_SECONDS))
+        self.assertEqual(self.events_details("bluetooth.reset"), [f"no adapter for {self.helper.BT_MISSING_SECONDS}s"])
+        # still none: again after the pause, not before
+        self.assertFalse(self.helper.watch_onboard_bluetooth(1000 + self.helper.BT_RESET_SECONDS))
+        self.assertTrue(self.helper.watch_onboard_bluetooth(1000 + self.helper.BT_MISSING_SECONDS + self.helper.BT_RESET_SECONDS))
+        # back: the clock starts again from nothing
+        (self.adapters / "hci0").mkdir(parents=True)
+        self.assertFalse(self.helper.watch_onboard_bluetooth(5000))
+        self.assertNotIn("missing_since", self.helper.bluetooth)
+
+    def test_no_adapter_is_expected_before_the_restart_and_without_the_uart(self):
+        driver = self.watch_with([])
+        self.helper.set_overlay(True)  # the firmware line still in: no adapter until the restart
+        self.assertFalse(self.helper.watch_onboard_bluetooth(1000))
+        self.assertFalse(self.helper.watch_onboard_bluetooth(2000))
+        self.helper.set_overlay(False)
+        (driver / "serial0-0").rmdir()  # no UART device to bind again
+        self.assertFalse(self.helper.watch_onboard_bluetooth(3000))
+        self.assertFalse(self.helper.watch_onboard_bluetooth(4000))
+        self.assertEqual(self.events_details("bluetooth.reset"), [])
 
     def test_the_kernel_log_since_a_moment(self):
         with mock.patch.object(self.helper.subprocess, "run", return_value=subprocess.CompletedProcess(

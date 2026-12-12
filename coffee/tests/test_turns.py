@@ -11,10 +11,11 @@ from coffee.models import CoffeeSort, MachineDispense, MachineTurn, Member, Orde
 from dashboard.models import CoffeeMachine
 
 
-def connect(connected=True):
+def connect(connected=True, lost_ago=5):
     machine.store({"online": True, "status": "online", "state": {
         "connected": connected, "address": "F4:57:52:42:0C:04", "alerts": [], "blocking": [],
-        "progress": {"phase": "idle", "product": 0}, "model": "E6 (EB)"}})
+        "progress": {"phase": "idle", "product": 0}, "model": "E6 (EB)",
+        "lost_at": None if connected else timezone.now().timestamp() - lost_ago}})
 
 
 class TurnsTestCase(TestCase):
@@ -81,6 +82,18 @@ class TurnsTestCase(TestCase):
         self.assertEqual(turns.advance()[0].state, MachineTurn.WAITING)
         connect()
         self.assertEqual(turns.advance()[0].state, MachineTurn.CALLED)
+
+    def test_a_machine_that_stays_away_ends_the_line(self):
+        """MACHINE_WAIT from the order - or from the moment the connection went, for whoever was in line before."""
+        connect(connected=False, lost_ago=3600)
+        anna = self.join(self.anna)
+        self.assertEqual(anna.state, MachineTurn.WAITING)
+        later = timezone.now() + timezone.timedelta(seconds=turns.MACHINE_WAIT)
+        connect(connected=False)
+        self.assertEqual(len(turns.advance(later - timezone.timedelta(seconds=10))), 1)
+        self.assertEqual(turns.advance(later), [])
+        anna.refresh_from_db()
+        self.assertEqual((anna.state, anna.reason), (MachineTurn.EXPIRED, "unreachable"))
 
     def test_one_turn_a_member_and_a_new_choice_replaces_the_old(self):
         self.join(self.ben)

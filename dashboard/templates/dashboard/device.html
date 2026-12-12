@@ -17,6 +17,7 @@
         {% include "dashboard/_field.html" with field=form.driver %}
         {% include "dashboard/_field.html" with field=form.adapter %}
         {% include "dashboard/_field.html" with field=form.block_manual %}
+        {% include "dashboard/_field.html" with field=form.care_by_members %}
         <button type="submit" class="btn">{% translate "Save" %}</button>
     </form>
 </div>
@@ -81,6 +82,17 @@
         <div class="list-row"><div class="list-row-text"><span class="list-row-meta">{{ machine_error }}</span></div></div>
         {% endif %}
     </div>
+    {% if status.care %}
+    <p class="msg warning">{% blocktranslate trimmed with who=settings.care_by since=settings.care_since|time:"H:i" until=settings.care_until|time:"H:i" %}
+        Machine care since {{ since }} ({{ who }}): its keys are free, nothing is ordered from it. Ends by itself at {{ until }},
+        later if a programme is still running then.
+    {% endblocktranslate %}</p>
+    {% endif %}
+    <form method="post" class="inline">
+        {% csrf_token %}
+        <input type="hidden" name="form" value="{% if status.care %}care_end{% else %}care_start{% endif %}">
+        <button type="submit" class="btn">{% if status.care %}{% translate "Care is done" %}{% else %}{% translate "Clean or descale the machine" %}{% endif %}</button>
+    </form>
     <form method="post" class="inline">
         {% csrf_token %}
         <input type="hidden" name="form" value="forget">
@@ -104,9 +116,9 @@
     <div class="machine-picture">
         <img class="machine-image" src="{% machine_image status.state.model %}" alt="">
         <div>
-            <p class="muted">{% if settings.photo_digest %}{% translate "Your own photo of the machine - it shows here, on the kiosk and on the members' phones." %}{% else %}{% blocktranslate trimmed %}
-                A drawing of the machine's product line. A photo of your own machine replaces it here, on the kiosk
-                and on the members' phones.
+            <p class="muted">{% if settings.photo_digest %}{% translate "Your own photo of the machine - it shows here, on the overview and in the kiosk's machine state." %}{% else %}{% blocktranslate trimmed %}
+                A drawing of the machine's product line. A photo of your own machine replaces it here, on the overview
+                and in the kiosk's machine state.
             {% endblocktranslate %}{% endif %}</p>
             {% comment %}Downsized in the browser first (the script below): a phone's photo is several MB, and the
             Pi 3 would decode all of it for every screen. Without the script the upload still works up to the limit.{% endcomment %}

@@ -598,10 +598,14 @@ class PurchaseForm(forms.ModelForm):
 class CoffeeMachineForm(forms.ModelForm):
     class Meta:
         model = CoffeeMachine
-        fields = ["driver", "adapter", "block_manual"]
+        fields = ["driver", "adapter", "block_manual", "care_by_members"]
         widgets = {"driver": forms.RadioSelect, "adapter": forms.RadioSelect}
         labels = {"driver": gettext_lazy("Coffee machine"), "adapter": gettext_lazy("Bluetooth"),
-                  "block_manual": gettext_lazy("Lock the machine's own keys")}
+                  "block_manual": gettext_lazy("Lock the machine's own keys"),
+                  "care_by_members": gettext_lazy("Members may start the machine care")}
         help_texts = {"block_manual": gettext_lazy(
             "Nothing can be brewed past the tally while CoffeePy is connected. If the connection is lost, "
-            "the machine unlocks itself within a minute.")}
+            "the machine unlocks itself within a minute."),
+                      "care_by_members": gettext_lazy(
+            "At the kiosk, with their card: for cleaning and descaling the machine's keys are unlocked and nothing "
+            "is ordered from it. Coffee made at the machine meanwhile is not booked. Admins can always start it here.")}

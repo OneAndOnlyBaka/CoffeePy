@@ -36,7 +36,7 @@ COPY --from=builder /install /usr/local
 RUN pip install --no-cache-dir --upgrade pip
 
 WORKDIR /app
-COPY bridge.py .
+COPY bridge.py usb_reset.py ./
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 

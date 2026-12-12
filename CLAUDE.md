@@ -81,6 +81,12 @@ Rules that hold across all four:
   member. Raising `VERSION` asks everyone again. The notice links docs/PRIVACY.md on GitHub (master):
   what it says about the data has to stay true there.
 - Tests live in `<app>/tests/test_*.py`. UI text is bilingual - see "Two languages" below.
+- **Green finishes, red leaves.** The green button on the right does the thing, closes the screen and says
+  so where it lands: Settings' Save logs out with "Saved" for `SETTINGS_SAVED_SECONDS`, "My coffees" goes back
+  to Settings with a notice (and Settings' form is saved on the way in), Pay names the amount, the portal goes
+  back home. Red "✕ Cancel" on the left leaves without changing anything. Purchase and stock-take stay open
+  after booking on purpose - several items in a row. Staying on a screen behind a "Saved" left people unsure
+  whether they were done (2026-11-28).
 - **A change users can see also changes the manual** (`docs/MANUAL.de.md` + `.en.md`, with
   screenshots in both languages; what members do at the kiosk or on the phone also the one-page
   `docs/MEMBERS.de.md` + `.en.md`, which carries no numbers on purpose - `coffee/tests/test_docs.py`
@@ -256,8 +262,8 @@ send commands with one publish each (`coffee/machine.py`), and every page reads 
   (`static/machines/`, drawn by `scripts/make_machine_images.py` - `test_machine_image` compares the files with
   the script), or the admin's photo, kept in the database (a backup carries it). The image has no Pillow: the
   dashboard's page downsizes the photo in the browser, the server only checks type and size. It is served at
-  `/machine-photo/<digest>.<ext>` without a login - the kiosk on 8443 needs it as much as the phones - and its
-  URL changes only with the photo, so the brew screen stays byte-identical.
+  `/machine-photo/<digest>.<ext>` without a login - the kiosk's machine modal on 8443 needs it too. Only where
+  the machine's state is (dashboard, the kiosk's modal), not on the brew or order screens: the user didn't want it there.
 - **One line for the machine** (`coffee/turns.py`, `MachineTurn`): every brew for a member - kiosk or phone
   (portal → Order a coffee) - takes a turn; the first one while the machine is free is called and has
   `TURN_SECONDS` to press Start, at the kiosk after a card tap or on the phone. Free products wait while
@@ -428,7 +434,8 @@ mind before changing it:
   `/sys/kernel/debug/dri/0/state`, a KMS screenshot only shows the last buffer. With `follow_machine` the night
   is also on while the coffee machine is switched off: the bridge's state carries `missing_since`, believed while
   the bridge keeps saying so (`BRIDGE_FRESH_SECONDS`), dark after `MACHINE_OFF_SECONDS`; the listener writes
-  night.json the moment it changes, and the session asks every 10 s while dark - measured 16-22 s from the
+  night.json the moment it changes, and the session asks every 10 s while dark (the bridge looks for a machine that is
+  gone with short scans every `ABSENT_PAUSE`: the radio sticks at scan starts) - measured 16-22 s from the
   machine back to the kiosk. The watchdog leaves the kiosk alone then, and also a browser
   younger than its stale limit (the morning's, with the evening's heartbeat). Taps at night are
   never booked: `kiosk.views.index` starts every page load at the newest scan. Measured on the

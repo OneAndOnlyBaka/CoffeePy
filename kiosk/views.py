@@ -17,7 +17,7 @@ from django.utils.formats import date_format
 from django.utils.translation import gettext as _, gettext_lazy, gettext_noop, pgettext
 from django.views.decorators.http import require_GET, require_POST
 
-from coffee import backups, clock, machine, names, privacy, rtc, services, turns
+from coffee import backups, care, clock, machine, names, privacy, rtc, services, turns
 from coffee import slots as my_coffees
 from coffee.models import (
     AltUidCapture,
@@ -39,7 +39,7 @@ from coffee.models import (
 )
 from coffee.network import public_base_url
 from dashboard import audit
-from dashboard.models import InventoryPolicy, KioskBoards, MemberRetention
+from dashboard.models import CoffeeMachine, InventoryPolicy, KioskBoards, MemberRetention
 
 MODE_ORDER = "order"
 MODE_INFO = "info"
@@ -55,10 +55,14 @@ PRIVACY_SECONDS = 60
 LINK_TOKEN_TTL_SECONDS = 300
 
 THANK_YOU_SECONDS = 20
+# How long "Saved" stands on the screen after Settings' Save logged the member out.
+SETTINGS_SAVED_SECONDS = 4
 # The coffee machine (coffee/machine.py): how long the "put your cup under it" screen waits for its
 # Start before it gives up (nothing booked), and how long a failed brew's message stays.
 CUP_SECONDS = 30
 BREW_MESSAGE_SECONDS = 12
+# "Care for the machine" (coffee/care.py): how long it waits for the card of whoever does it.
+CARE_CARD_SECONDS = 30
 # A brew that runs longer than this without the machine saying "done" is left to the listener
 # (it books it after coffee.machine.STARTED_TIMEOUT) and the kiosk goes back to its cards.
 BREW_GIVE_UP_SECONDS = 240
@@ -68,6 +72,8 @@ BREW_REASONS = {
     "busy": gettext_noop("The machine is busy with another product."),
     "disconnected": gettext_noop("The connection to the machine was lost."),
     "unreachable": gettext_noop("The machine can't be reached right now."),
+    "stopped": gettext_noop("Stopped - the other cups aren't made."),
+    "care": gettext_noop("The machine is being cleaned or descaled - please come back in a moment."),
     "turn_over": gettext_noop("Your turn is over - order again to get back in line."),
 }
 BREW_REASON_OTHER = gettext_noop("The machine didn't make it.")
@@ -342,13 +348,16 @@ def machine_start(request):
         state = machine.status()
         turns.advance()  # a minute that ran out ends here, not with a brew
         turn = MachineTurn.objects.filter(pk=brew.get("turn_id")).first() if brew.get("turn_id") else None
-        if product is None or not state["connected"] or (not brew.get("free") and (member is None or sort is None)):
+        # A member's turn waits for a machine that went away (turns.start); a free product has no turn.
+        if brew.get("free") and state["care"]:
+            _brew_message(request, "care")
+        elif product is None or (brew.get("free") and not state["connected"]) or (not brew.get("free") and (member is None or sort is None)):
             _brew_message(request, "unreachable")
         elif state["blocking"]:
             pass  # the screen shows what to do; Start stays until it is done
         elif brew.get("free") and turns.active().exists():
             _brew_message(request, "busy")  # someone was called meanwhile: the line goes first
-        elif not brew.get("free") and (turn is None or turn.state != MachineTurn.CALLED):
+        elif not brew.get("free") and (turn is None or turn.state not in (MachineTurn.CALLED, MachineTurn.WAITING)):
             _brew_message(request, "turn_over")
         else:
             if turn is not None:
@@ -356,7 +365,11 @@ def machine_start(request):
             else:
                 dispense = machine.request_brew(product, None, None, MachineDispense.SOURCE_FREE)
             if dispense is None:
-                _brew_message(request, "unreachable")
+                turn.refresh_from_db()
+                if turn.state == MachineTurn.WAITING:
+                    _turn_screen(request, turn)
+                else:
+                    _brew_message(request, "unreachable")
                 _touched(request)
                 return _render_panel(request)
             request.session["brew"] = {**brew, "stage": "brewing", "dispense_id": dispense.pk,
@@ -378,11 +391,26 @@ def machine_cancel(request):
     """Back from "put your cup under it" - nothing was asked of the machine, nothing is booked, and the
     turn is given up (coffee/turns.py). From "you are in line" it only ends the screen: the place stays."""
     brew = request.session.get("brew")
-    if brew and brew.get("stage") in ("cup", "queued"):
+    if brew and brew.get("stage") in ("cup", "queued", "care_card", "care_started"):
         if brew.get("stage") == "cup":
             _leave_line(request, brew)
         request.session.pop("brew", None)
         _reset_session_state(request)
+    return _render_panel(request)
+
+
+@require_POST
+def machine_stop(request):
+    """Cancel while several cups are made in a row: the ones still to come aren't (coffee.machine.stop_brew). The
+    cup that runs can only be stopped at the machine - its keys are free meanwhile, as the screen says."""
+    brew = request.session.get("brew")
+    if brew and brew.get("stage") == "brewing" and brew.get("count", 1) > 1 and not brew.get("stopping"):
+        dispense = MachineDispense.objects.filter(pk=brew.get("dispense_id")).select_related("member").first()
+        if dispense is not None and machine.stop_brew(dispense):
+            request.session["brew"] = {**brew, "stopping": True}
+            who = audit.member_actor(dispense.member) if dispense.member is not None else ""
+            audit.log(request, "machine.stop", target=who or dispense.product_name, actor=who,
+                      details=dispense.product_name)
     return _render_panel(request)
 
 
@@ -394,6 +422,26 @@ def turn_leave(request):
         _leave_line(request, brew)
         request.session.pop("brew", None)
         _reset_session_state(request)
+    return _render_panel(request)
+
+
+@require_POST
+def machine_care(request):
+    """"Care for the machine" in its modal, if the admin lets members do it: their card next, so the audit log
+    knows who had the keys free (_handle_new_scan starts it)."""
+    if (not request.session.get("logged_in") and request.session.get("brew") is None
+            and CoffeeMachine.current().care_by_members and not machine.in_care()):
+        request.session["brew"] = {"stage": "care_card", "until": time.time() + CARE_CARD_SECONDS}
+    _touched(request)
+    return _render_panel(request)
+
+
+@require_POST
+def machine_care_done(request):
+    """"Done" in the modal - by whoever stands there: locking the machine again needs no card."""
+    if care.finish():
+        audit.log(request, "machine.care_end", actor="kiosk")
+    _touched(request)
     return _render_panel(request)
 
 
@@ -424,40 +472,60 @@ def order_cancel(request):
     return _render_panel(request)
 
 
+def _save_settings(request):
+    """Name and favourite from the Settings form - by its Save, and before "My coffees" opens, which would
+    otherwise drop what was typed. A name that fails the rules (coffee/names.py) keeps the form as it was,
+    with the reason, and returns None."""
+    uid = request.session["uid"]
+    # No falling back to the card's uid any more: that is how the legacy device ended up
+    # with a third of its members listed as numbers (coffee/names.py).
+    nickname = names.normalize(request.POST.get("nickname", ""))
+    favourite_id = request.POST.get("favourite_coffee_id") or None
+    before = Member.objects.filter(uid=uid).first()
+    problem = names.problem(nickname, member=before)
+    if problem:
+        request.session["pending_nickname"] = nickname
+        request.session["pending_favourite"] = favourite_id  # or the re-render undid the pick
+        request.session["name_error"] = problem
+        request.session["deadline"] = time.time() + AUTO_LOGOUT_SECONDS
+        request.session.pop("shown_deadline", None)
+        return None
+    for key in ("pending_nickname", "pending_favourite", "name_error"):
+        request.session.pop(key, None)
+    unchanged = before is not None and (before.nickname, before.favourite_coffee_id) == (
+        nickname, _int(favourite_id))
+    member, created = Member.objects.update_or_create(
+        uid=uid,
+        defaults={
+            "nickname": nickname,
+            "favourite_coffee_id": favourite_id,
+        },
+    )
+    if not unchanged:
+        audit.log(request, "member.create" if created else "member.update", target=audit.member_actor(member),
+                  actor=audit.member_actor(member), details="own settings at the kiosk")
+    if request.session.get("privacy_confirmed") and not privacy.confirmed(member):
+        privacy.confirm(member)
+        audit.log(request, "member.privacy_confirm", target=audit.member_actor(member),
+                  actor=audit.member_actor(member), details=f"notice {privacy.VERSION}, new card")
+    return member
+
+
 @require_POST
 def settings_save(request):
     if _in_session(request, MODE_SETTINGS):
-        uid = request.session["uid"]
-        # No falling back to the card's uid any more: that is how the legacy device ended up
-        # with a third of its members listed as numbers (coffee/names.py).
-        nickname = names.normalize(request.POST.get("nickname", ""))
-        favourite_id = request.POST.get("favourite_coffee_id") or None
-        problem = names.problem(nickname, member=Member.objects.filter(uid=uid).first())
-        if problem:
-            request.session["pending_nickname"] = nickname
-            request.session["pending_favourite"] = favourite_id  # or the re-render undid the pick
-            request.session["name_error"] = problem
-            request.session["deadline"] = time.time() + AUTO_LOGOUT_SECONDS
-            request.session.pop("shown_deadline", None)
+        member = _save_settings(request)
+        if member is None:
             return _render_panel(request)
-        member, created = Member.objects.update_or_create(
-            uid=uid,
-            defaults={
-                "nickname": nickname,
-                "favourite_coffee_id": favourite_id,
-            },
-        )
-        audit.log(request, "member.create" if created else "member.update", target=audit.member_actor(member),
-                  actor=audit.member_actor(member), details="own settings at the kiosk")
-        if request.session.get("privacy_confirmed") and not privacy.confirmed(member):
-            privacy.confirm(member)
-            audit.log(request, "member.privacy_confirm", target=audit.member_actor(member),
-                      actor=audit.member_actor(member), details=f"notice {privacy.VERSION}, new card")
         then_mode = request.session.get("then_mode")
         _reset_session_state(request)
         if then_mode in (MODE_ORDER, MODE_PURCHASE):
             # They came to order or to book a purchase and were asked for their name first: on to it.
             _start_session(request, then_mode, member.uid)
+        else:
+            # Save logs out - said on the screen for a moment, or it looked as if nothing had happened.
+            request.session["settings_saved_until"] = time.time() + SETTINGS_SAVED_SECONDS
+            request.session["settings_saved_name"] = member.display_name()
     return _render_panel(request)
 
 
@@ -490,6 +558,10 @@ def pay(request):
             payment = Payment.objects.create(member_id=request.session["uid"], value=amount, method_name=method_name)
             who = audit.member_actor(payment.member)
             audit.log(request, "payment.create", target=who, actor=who, details=f"#{payment.pk}: {amount} EUR ({method_name})")
+            # Said on the screen: the balance alone changing was easy to miss, and Pay tapped twice paid twice.
+            request.session["pay_notice"] = {"amount": str(payment.value), "method": method_name}
+        else:
+            request.session["pay_notice"] = {"error": True}
         request.session["deadline"] = time.time() + AUTO_LOGOUT_SECONDS
         request.session.pop("shown_deadline", None)
     return _render_panel(request)
@@ -573,6 +645,7 @@ def _reset_session_state(request):
         "brew",
         "pending_nickname", "pending_favourite", "name_error", "then_mode",
         "inventory_page", "inventory_notice", "inventory_error", "privacy_pending", "privacy_confirmed",
+        "pay_notice", "settings_saved_until", "settings_saved_name",
     ):
         request.session.pop(key, None)
     _touched(request)
@@ -614,6 +687,30 @@ def _start_session(request, mode, uid, is_new_user=False):
     request.session["order_slot"] = None
     request.session["order_auto_checkout"] = True
     request.session.pop("settings_view", None)
+
+
+def _drop_own_taps(request):
+    """While a member is logged in - ordering, or at the machine with their brew - their own card tapped again
+    means nothing new, and is dropped. Left for later, it logged them in again the moment the session ended:
+    right after their coffee, the brew screens being theirs for a minute or more. Another member's tap stays
+    for after them, as it always did - so this stops at the first one."""
+    last_id = request.session.get("last_scan_id", 0)
+    seen = last_id
+    for scan in NfcScan.objects.filter(id__gt=last_id).order_by("id")[:50]:
+        if scan.event == NfcScan.EVENT_INSERTED and _scan_member_uid(scan) != request.session.get("uid"):
+            break
+        seen = scan.id
+    if seen != last_id:
+        request.session["last_scan_id"] = seen
+
+
+def _scan_member_uid(scan):
+    """The uid a tap logs in as (_handle_new_scan): the member's own, also through one of their other cards."""
+    uid = scan.uid_as_int()
+    if uid is None:
+        return None
+    member = Member.objects.filter(Q(uid=uid) | Q(alt_cards__uid=uid)).distinct().first()
+    return member.uid if member is not None else uid
 
 
 def _consume_new_scan(request):
@@ -670,7 +767,14 @@ def _checkout(request):
     member = Member.objects.filter(uid=uid).first()
     sort, slot = _chosen(request, member) if member is not None else (None, None)
     count = slot.count if slot is not None else 1
-    product = machine.product_for(sort) if sort is not None and machine.brewing_available() else None
+    # Also while the machine is away or not ready: the turn waits for it (coffee/turns.py).
+    product = machine.product_for(sort) if sort is not None and machine.set_up() else None
+    if product is not None and machine.in_care():
+        request.session["brew"] = {"uid": uid, "sort_id": sort.pk}
+        _brew_message(request, "care")
+        request.session.pop("deadline", None)
+        request.session.pop("shown_deadline", None)
+        return
     if product is not None:
         # Every brew goes through the line (coffee/turns.py), also with nobody else in it: then it is
         # called at once - and a phone sees that the machine is taken.
@@ -700,8 +804,10 @@ def _turn_screen(request, turn):
                                    "code": product.code, "until": time.time() + CUP_SECONDS, "count": turn.count,
                                    "options": turn.options, "turn_id": turn.pk}
     else:
+        # Waiting for the machine rather than for others: the screen stays until it is there (or given up).
+        waiting = 0 if turns.ahead(turn) or machine.in_care() else turns.MACHINE_WAIT + 5
         request.session["brew"] = {"stage": "queued", "uid": turn.member_id, "turn_id": turn.pk,
-                                   "until": time.time() + QUEUED_SECONDS}
+                                   "until": time.time() + max(QUEUED_SECONDS, waiting)}
 
 
 def _brew_message(request, reason, made=0):
@@ -718,11 +824,19 @@ def _brew_tick(request):
         return
     now = time.time()
     stage = brew.get("stage")
-    if stage in ("cup", "failed", "done_free", "queued"):
+    if stage in ("cup", "failed", "done_free", "queued", "care_card", "care_started"):
+        if stage == "cup" and brew.get("turn_id"):
+            turn = MachineTurn.objects.filter(pk=brew["turn_id"]).first()
+            if turn is not None and turn.state == MachineTurn.WAITING:  # the machine's care began: in line again
+                _turn_screen(request, turn)
+                return
         if stage == "queued":
             turn = MachineTurn.objects.filter(pk=brew.get("turn_id")).first()
             if turn is not None and turn.state == MachineTurn.CALLED:
                 _turn_screen(request, turn)  # called while still on the screen: straight on
+                return
+            if turn is not None and turn.state == MachineTurn.EXPIRED and turn.reason == "unreachable":
+                _brew_message(request, "unreachable")  # the connection didn't come back: nothing booked
                 return
         if now >= brew.get("until", 0):
             if stage == "cup":
@@ -771,6 +885,7 @@ def _brew_context(request):
         ctx["tasks"] = [t for t in machine.tasks_before(product, water, count)
                         if t not in ctx["blocking"]] if product else []
     elif stage == "brewing":
+        ctx["stopping"] = bool(brew.get("stopping"))
         ctx["tasks"] = machine.tasks_after(product, water, count) if product else []
         first = MachineDispense.objects.filter(pk=brew.get("dispense_id")).first()
         if first is not None and count > 1:
@@ -798,6 +913,7 @@ def _queued_context(request, brew):
     return {"state": "brew", "stage": "queued", "member": turn.member, "number": turn.number,
             "ahead": len(turns.ahead(turn, request.line)), "product_name": turn.coffee_sort.name,
             "count": turn.count, "turn_seconds": turns.TURN_SECONDS,
+            "connected": machine.brewing_available(), "care": machine.in_care(),
             "brew_deadline_ms": int(brew["until"] * 1000)}
 
 
@@ -922,6 +1038,8 @@ def _render_panel(request):
     # The line for the machine moves on with every poll (coffee/turns.py) - one query while it is empty.
     request.line = turns.advance()
     _brew_tick(request)
+    if request.session.get("logged_in"):
+        _drop_own_taps(request)
     if not request.session.get("logged_in"):
         scan = _consume_new_scan(request)
         if scan is not None:
@@ -953,6 +1071,8 @@ def _render_panel(request):
         ctx["clock_corrected"] = clock.corrected() is not None
         ctx["admin_task"] = bool(services.departed_members_due(MemberRetention.current().departed_months))
         ctx["machine_level"] = machine.kiosk_level()
+        if ctx["machine_level"] == "care":
+            ctx["panel_key"] += ":care"  # "Done" in the modal closes it
     if ctx["state"] == "wait_for_card":
         ctx["wait_variants"] = _wait_variants(request, ctx)
 
@@ -1005,6 +1125,7 @@ def machine_popup(request):
     percent = (current["counters"].get("maintenance") or {}).get("percent") or {}
     return render(request, "kiosk/_machine_popup.html", {
         "level": machine.kiosk_level(), "status": current,
+        "care_offered": current["machine"].care_by_members and not current["care"],
         "name": current["machine"].name or current["state"].get("model", ""), "model": current["state"].get("model", ""),
         # Only while connected: the state keeps the last messages, and "switching off" stood there all night.
         "messages": [machine.alert_label(k) for k in current["alerts"]] if current["connected"] else [],
@@ -1138,6 +1259,21 @@ def _handle_new_scan(request, mode, scan, ctx):
         audit.log(request, "member.update", target=audit.member_actor(member), actor=audit.member_actor(member),
                   details="name put into the usual form at the kiosk")
 
+    brew = request.session.pop("brew", None) or {}  # a free product's cup screen is left to whoever tapped
+    if (brew.get("stage") == "care_card" and member is not None and member.name_problem is None
+            and privacy.confirmed(member)):
+        # Anyone the kiosk still has to ask for a name or the privacy notice does that first, as ever.
+        who = audit.member_actor(member)
+        request.session["mode"] = MODE_ORDER
+        if care.start(who):
+            audit.log(request, "machine.care_start", target=who, actor=who)
+            request.session["brew"] = {"stage": "care_started", "uid": member.uid,
+                                       "until": time.time() + BREW_MESSAGE_SECONDS}
+        else:
+            request.session["brew"] = {"uid": member.uid}
+            _brew_message(request, "care" if machine.in_care() else "busy")
+        return
+
     if mode in (MODE_ORDER, MODE_RANKING):
         if member is not None and member.name_problem is None:
             _start_session(request, MODE_ORDER, session_uid)
@@ -1203,6 +1339,9 @@ def _state_context(request, mode):
             thank_you_ctx = _thank_you_context(request)
             if thank_you_ctx is not None:
                 return thank_you_ctx
+        if mode == MODE_SETTINGS and request.session.get("settings_saved_until", 0) > time.time():
+            # Nothing that counts down: the same bytes on every poll until it is over.
+            return {"state": "settings_saved", "member_name": request.session.get("settings_saved_name")}
         if not CoffeeSort.offered().exists():
             return _setup_wizard_context(request)
         reader_online = NfcReaderStatus.objects.filter(pk=1, is_online=True).exists()
@@ -1448,6 +1587,7 @@ def _settings_context(request, uid, seconds_left):
         "sort_pages": sort_pages,
         "sort_page": sort_page,
         "seconds_left": seconds_left,
+        "slots_saved": request.session.get("slots_notice", False),
     }
 
 
@@ -1475,13 +1615,16 @@ def _slots_context(request, uid):
         "sort_ids": [""] + [str(sort.pk) for sort in sorts],
         "hide_standard_sorts": member.hide_standard_sorts if member else False,
         "favourite_slot": member.favourite_slot if member else None,
-        "notice": request.session.get("slots_notice"),
     }
 
 
 @require_POST
 def slots_open(request):
     if _in_session(request, MODE_SETTINGS) and Member.objects.filter(uid=request.session["uid"]).exists():
+        # The button sits in the Settings form, so its name and favourite come along: saved first, or
+        # a name typed before "My coffees" was gone when they came back. A name that fails stays put.
+        if "nickname" in request.POST and _save_settings(request) is None:
+            return _render_panel(request)
         request.session["settings_view"] = "slots"
         request.session.pop("slots_notice", None)
         request.session["deadline"] = time.time() + AUTO_LOGOUT_SECONDS
@@ -1502,7 +1645,7 @@ def slots_close(request):
 @require_POST
 def slots_save(request):
     """Save on the editor: each slot within its sort's recipe (my_coffees.clean), the preselected
-    one, and whether the sorts hide behind them on the order screen."""
+    one, and whether the sorts hide behind them on the order screen - then back to Settings."""
     if _in_session(request, MODE_SETTINGS) and request.session.get("settings_view") == "slots":
         member = Member.objects.filter(uid=request.session["uid"]).first()
         if member is not None:
@@ -1510,7 +1653,10 @@ def slots_save(request):
             who = audit.member_actor(member)
             audit.log(request, "member.slots_update", target=who, actor=who, details="; ".join(
                 f"{p}: {my_coffees.describe(slot)}" for p, slot in saved.items()) or "none")
+            # Save closes the editor, like every green button that finishes something: back on Settings,
+            # which says it was saved - staying behind a "Saved" left people unsure whether they were done.
             request.session["slots_notice"] = True
+            request.session.pop("settings_view", None)
         request.session["deadline"] = time.time() + AUTO_LOGOUT_SECONDS
         request.session.pop("shown_deadline", None)
     return _render_panel(request)
@@ -1548,7 +1694,15 @@ def _info_pay_context(request, uid, seconds_left):
         ),
         "payment_method_qr_row": _payment_method_qr_row(balance, member),
         "seconds_left": seconds_left,
+        "pay_notice": _pay_notice(request),
     }
+
+
+def _pay_notice(request):
+    notice = request.session.get("pay_notice")
+    if not notice or notice.get("error"):
+        return notice
+    return {"amount": Decimal(notice["amount"]), "method": notice["method"]}
 
 
 # Item tiles per page on the purchase screen - two rows of four at 1024x600, above the quantity

@@ -23,6 +23,7 @@ Here, on the member's own phone, the line has names; the kiosk's screen shows nu
     <h2>{% blocktranslate trimmed with sort=turn.coffee_sort.name %}Your {{ sort }} is on its way{% endblocktranslate %}</h2>
     {% if turn.count > 1 %}<p class="turn-number">{% blocktranslate trimmed with cup=cup count=turn.count %}Cup {{ cup }} of {{ count }}{% endblocktranslate %}</p>{% endif %}
     <p>{% translate "Leave the cup where it is until the machine is done." %}</p>
+    <p class="muted">{% translate "To stop it, press a key on the machine - it is booked all the same." %}</p>
     {% if tasks %}
     <p class="msg warning">{% translate "Right after, please:" %}</p>
     <ul>{% for task in tasks %}<li>{{ task }}</li>{% endfor %}</ul>
@@ -44,7 +45,8 @@ Here, on the member's own phone, the line has names; the kiosk's screen shows nu
     {% else %}
     <p>{% translate "You are next." %}</p>
     {% endif %}
-    {% if not available %}<p class="msg warning">{% translate "The machine isn't connected right now - the line waits for it." %}</p>{% endif %}
+    {% if care %}<p class="msg warning">{% translate "The machine is being cleaned or descaled - you keep your place." %}</p>
+    {% elif not available %}<p class="msg warning">{% translate "The machine isn't connected right now - the line waits for it." %}</p>{% endif %}
     <form method="post" action="{% url 'portal:order' %}">
         {% csrf_token %}
         <button type="submit" name="action" value="leave" class="danger btn-block">{% translate "Give up my place" %}</button>
@@ -56,6 +58,8 @@ Here, on the member's own phone, the line has names; the kiosk's screen shows nu
 <div class="card">
     {% if last.state == "done" %}
     <p class="msg success">{% blocktranslate trimmed with sort=last.coffee_sort.name count=last_made|default:1 %}{{ count }} × {{ sort }} booked - enjoy!{% endblocktranslate %}</p>
+    {% elif last.state == "expired" and last.reason == "unreachable" %}
+    <p class="msg warning">{% translate "The machine can't be reached right now." %} {% translate "Nothing was booked" %}.</p>
     {% elif last.state == "expired" %}
     <p class="msg warning">{% translate "Your turn is over - get in line again when you are at the machine." %}</p>
     {% else %}
@@ -65,8 +69,10 @@ Here, on the member's own phone, the line has names; the kiosk's screen shows nu
     <a href="{% url 'portal:order' %}" class="btn btn-block">{% translate "Order another" %}</a>
 </div>
 {% endif %}
-{% if not available %}
-<div class="card"><p class="muted">{% translate "Ordering from the phone needs the coffee machine connected - right now you order at the kiosk." %}</p></div>
+{% if care %}
+<div class="card"><p class="muted">{% translate "The machine is being cleaned or descaled - please come back in a moment." %}</p></div>
+{% elif not available %}
+<div class="card"><p class="muted">{% translate "Ordering from the phone needs the coffee machine connected - try again in a moment." %}</p></div>
 {% elif holder or waiting %}
 <div class="card">
     <h2>{% translate "At the machine" %}</h2>

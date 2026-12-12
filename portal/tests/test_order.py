@@ -48,7 +48,7 @@ class PortalOrderTestCase(TestCase):
         self.assertContains(page, "strength 7")
         self.assertContains(page, "1.00€")
         self.assertContains(page, f'value="{self.kaffee.pk}"')
-        self.assertContains(page, 'src="/static/machines/generic.svg"')  # no model name saved at connect here
+        self.assertNotContains(page, "/static/machines/")  # the machine's picture is for its state, not the order
         self.assertNotContains(page, "Tee")
 
     def test_in_line_behind_the_kiosk_with_names(self):
@@ -96,7 +96,7 @@ class PortalOrderTestCase(TestCase):
     def test_without_the_machine_the_kiosk(self):
         self.connect(connected=False)
         page = self.post(action="join", choice=str(self.kaffee.pk))
-        self.assertContains(page, "right now you order at the kiosk")
+        self.assertContains(page, "try again in a moment")
         self.assertFalse(MachineTurn.objects.exists())
 
     def test_not_before_the_privacy_notice(self):

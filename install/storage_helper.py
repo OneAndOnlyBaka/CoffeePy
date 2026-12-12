@@ -75,8 +75,11 @@ bluetooth = {}
 # afternoon: commands to it timing out, once caught scanning. Nothing in BlueZ or the bridge's container got it
 # back; binding its UART driver again did (the firmware is loaded afresh). The kernel says when it is stuck.
 SYS_SERIAL_BT = Path(os.environ.get("COFFEEPY_SYS_SERIAL_BT", "/sys/bus/serial/drivers/hci_uart_bcm"))
-BT_STUCK = re.compile(r"hci\d+: (.*tx timeout|Opcode 0x[0-9a-f]+ failed: -110|Unable to disable scanning)")
+# A reset that fails says so too: "BCM: Reading local name failed (-110)" on 2026-11-29, after which there was no
+# adapter - and nothing more in the kernel log - for 4h20m, until someone restarted the Pi.
+BT_STUCK = re.compile(r"hci\d+: (.*tx timeout|.*failed:? \(?-110\)?|Unable to disable scanning)")
 BT_RESET_SECONDS = 600  # at most one reset in this time: a chip that stays stuck isn't reset every cycle
+BT_MISSING_SECONDS = 120  # the radio wanted, its UART bound, and no adapter this long: stuck as well
 
 
 def log(message):
@@ -387,15 +390,28 @@ def kernel_log(since):
 
 
 def watch_onboard_bluetooth(now=None):
-    """The Pi's own Bluetooth stuck (BT_STUCK in the kernel log since the last look): its driver bound again."""
+    """The Pi's own Bluetooth stuck - BT_STUCK in the kernel log since the last look, or no adapter for
+    BT_MISSING_SECONDS - : its driver bound again, then again every BT_RESET_SECONDS while it stays stuck."""
     now = now or time.time()
-    since, bluetooth["watched"] = bluetooth.get("watched", now), now
     wanted = bluetooth_wanted()
-    if not (wanted["enabled"] and wanted["onboard"]) or now - bluetooth.get("reset_at", 0) < BT_RESET_SECONDS:
+    if not (wanted["enabled"] and wanted["onboard"]):
+        bluetooth.pop("missing_since", None)
+        bluetooth["watched"] = now
         return False
-    stuck = next((line for line in kernel_log(since).splitlines() if BT_STUCK.search(line)), None)
-    devices = sorted(SYS_SERIAL_BT.glob("serial*")) if stuck else []
-    if not devices:
+    devices = sorted(SYS_SERIAL_BT.glob("serial*"))
+    adapters = list(SYS_BLUETOOTH.iterdir()) if SYS_BLUETOOTH.is_dir() else []
+    if adapters or not devices or overlay_set():  # an adapter, or none to be had before the restart
+        bluetooth.pop("missing_since", None)
+    else:
+        bluetooth.setdefault("missing_since", now)
+    if now - bluetooth.get("reset_at", 0) < BT_RESET_SECONDS:
+        # "watched" stays where it was: what the kernel says meanwhile - a reset that failed - is read after it.
+        return False
+    since, bluetooth["watched"] = bluetooth.get("watched", now), now
+    stuck = next((line.strip() for line in kernel_log(since).splitlines() if BT_STUCK.search(line)), None)
+    if stuck is None and now - bluetooth.get("missing_since", now) >= BT_MISSING_SECONDS:
+        stuck = f"no adapter for {int(now - bluetooth['missing_since'])}s"
+    if not (stuck and devices):
         return False
     for device in devices:
         (SYS_SERIAL_BT / "unbind").write_text(device.name)
@@ -403,8 +419,8 @@ def watch_onboard_bluetooth(now=None):
         (SYS_SERIAL_BT / "bind").write_text(device.name)
     bluetooth["reset_at"] = now
     bluetooth["resets"] = bluetooth.get("resets", 0) + 1
-    log(f"onboard Bluetooth stuck ({stuck.strip()}) - driver bound again")
-    event("bluetooth.reset", details=stuck.strip()[:200])
+    log(f"onboard Bluetooth stuck ({stuck}) - driver bound again")
+    event("bluetooth.reset", details=stuck[:200])
     return True
 
 

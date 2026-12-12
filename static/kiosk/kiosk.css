@@ -263,9 +263,15 @@ fieldset.field legend { padding: 0; margin-bottom: 8px; }
 .action-row button, .action-row .btn { min-height: 72px; font-size: 1.1rem; padding: 12px 20px; white-space: nowrap; }
 
 .countdown { color: var(--danger); font-weight: 600; font-size: 1rem; white-space: nowrap; }
-/* Three buttons and the countdown (Settings): in German they don't fit one line of text each - the buttons
-   keep their width, tighter, and the countdown takes two lines. Shrinking buttons overran their own labels. */
-.action-row.crowded button, .action-row.crowded .btn { flex: 0 0 auto; padding-left: 14px; padding-right: 14px; }
+/* Every screen's footer buttons are the same size, whatever they say: by their labels they ran from 92px ("OK")
+   to 279px ("Dieses Handy verknüpfen"). 200px is what three of them and the countdown leave room for (Settings);
+   a longer label takes two lines. */
+.panel-footer button, .panel-footer .btn { flex: 0 0 auto; width: 200px; height: 72px; padding: 6px 12px;
+  line-height: 1.2; white-space: normal; }
+.panel-footer .btn { gap: 8px; }
+/* What the button beside it does, before it is tapped (Cancel between several cups). */
+.footer-hint { flex: 1 1 0; min-width: 0; margin: 0; font-size: 1.15rem; line-height: 1.3; }
+/* Three buttons (Settings): the countdown takes the lines it needs. */
 .action-row.crowded .countdown { flex: 0 1 auto; min-width: 0; white-space: normal; text-align: center; }
 
 .field {
@@ -534,8 +540,8 @@ fieldset.field legend { padding: 0; margin-bottom: 8px; }
 /* The wait screen's cup (scripts/make_wait_gifs.py): still while the cup goes under the outlet,
    the filling GIF while the machine pours. The panel stays byte-identical while the machine works,
    so the GIF is never restarted by a poll - only by the one change from heating to pouring. */
-.brew-body { flex-direction: row; align-items: center; justify-content: center; gap: 28px; }
-.brew-text { flex: 0 1 480px; }
+.brew-body { flex-direction: row; align-items: center; justify-content: center; gap: 40px; }
+.brew-text { flex: 0 1 520px; }
 .brew-text h2 { margin: 0 0 10px; font-size: 2rem; color: var(--coffee); }
 .brew-text p { font-size: 1.25rem; margin: 6px 0; }
 .brew-tasks { margin: 6px 0 0; padding-left: 26px; font-size: 1.3rem; font-weight: 600; }
@@ -545,8 +551,6 @@ fieldset.field legend { padding: 0; margin-bottom: 8px; }
    round on the Pi (2026-11-06). The stage is "stage-<name>", not "brew-<name>": "brew-cup" is the
    cup itself, and the card that once carried it too shrank to the cup's size. */
 .brew-cup { flex: 0 0 auto; width: 220px; height: 220px; }
-/* The machine next to the cup (coffee/machine_image.py) - just as plain: its drawing or the admin's photo. */
-.brew-machine { flex: 0 0 auto; width: 160px; height: 192px; object-fit: contain; }
 
 /* No card needed: the machine's free products on the waiting screen. Unmistakably buttons - the
    first ones, light on cream, read as text boxes: the coffee colour of the main actions, a darker
@@ -558,6 +562,7 @@ fieldset.field legend { padding: 0; margin-bottom: 8px; }
 .line-banner .icon { width: 26px; height: 26px; }
 /* The kiosk's font turns "Nr." into a "№" ligature (and leaves a gap after it) - the number reads plainer without. */
 .line-banner, .stage-queued h2 { font-variant-ligatures: none; font-feature-settings: "liga" 0, "dlig" 0, "calt" 0; }
+.care-banner { width: 100%; min-height: 56px; border: 2px solid var(--accent); }
 .line-note { margin: 0 0 6px; }
 .free-products { display: flex; justify-content: center; gap: 16px; margin-top: 14px; }
 .free-btn { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 24px 6px 18px;
@@ -585,7 +590,7 @@ fieldset.field legend { padding: 0; margin-bottom: 8px; }
 .machine-btn { position: static; background: var(--cream); color: var(--coffee); box-sizing: border-box; border: 5px solid var(--coffee-light); }
 .machine-btn .icon { width: 28px; height: 28px; }
 .machine-btn.machine-ok { border-color: var(--success); }
-.machine-btn.machine-warn { border-color: var(--accent); }
+.machine-btn.machine-warn, .machine-btn.machine-care { border-color: var(--accent); }
 .machine-btn.machine-blocked { border-color: var(--danger); animation: device-alarm 1.2s ease-in-out infinite; }
 .machine-btn.machine-off { border-color: #9a9a9a; color: #9a9a9a; }
 .machine-card { text-align: left; }

@@ -95,6 +95,7 @@ class CodecTestCase(SimpleTestCase):
         self.assertEqual(codec.advertisement(H("2a050803113c1ad020")), (0x2A, 15377))
         self.assertIsNone(codec.advertisement(b""))  # some advertisements come without it
         self.assertIsNone(codec.advertisement(b"\x2a\x05"))
+        self.assertIsNone(codec.advertisement(H("2a050803000000")))  # article 0: after a reset of the Pi's radio
 
 
 class BrewTrackerTestCase(SimpleTestCase):
@@ -172,6 +173,15 @@ class BrewChainTestCase(SimpleTestCase):
 
     def chain(self, n=3):
         return policy.BrewChain([f"r{i}" for i in range(1, n + 1)], 3, {"strength": 7}, "app")
+
+    def test_a_cup_stopped_at_the_machine_ends_the_chain(self):
+        chain = self.chain(3)
+        done = {"type": "brew_done", "request_id": "r1", "percent": 90}  # what a whole one says, too
+        self.assertEqual(chain.step([done], False, True, False, False, 0), [])
+        self.assertEqual(chain.step([], False, True, True, False, 10), [("start", "r2")])
+        self.assertEqual(chain.step([{**done, "request_id": "r2", "percent": 10}], False, True, False, False, 40),
+                         [("fail", "r3", "stopped")])
+        self.assertEqual(chain.step([], False, True, True, False, 60), [])
 
     def done(self, rid):
         return [{"type": "brew_done", "request_id": rid}]
@@ -281,6 +291,99 @@ class ConnectTimeoutTestCase(SimpleTestCase):
         self.assertFalse(machine.state["connected"])
         self.assertIn("no connection within", machine.state["error"])
 
+    def test_the_session_is_quiet_while_idle_and_says_when_the_link_went(self):
+        """Every read goes over the Pi's own radio: idle, the progress is read every IDLE_PROGRESS_SECONDS;
+        brewing, every PROGRESS_SECONDS. A session the link ended without an exception leaves a log line."""
+        import asyncio  # noqa: PLC0415
+        import types  # noqa: PLC0415
+        from unittest import mock  # noqa: PLC0415
+
+        sys.path.insert(0, str(settings.BASE_DIR / "coffee-machine"))
+        try:
+            import bridge  # noqa: PLC0415
+        finally:
+            sys.path.pop(0)
+
+        phases = ["idle", "dispensing", "idle"]
+
+        class Machine:
+            article = 15377
+
+            def __init__(self, address):
+                self.reads = 0
+
+            @property
+            def connected(self):
+                return self.reads < len(phases)
+
+            async def connect(self):
+                pass
+
+            async def about(self):
+                return {"firmware": "EF532M V02.03", "bluefrog": "V05.08F"}
+
+            def products(self, counted=()):
+                return []
+
+            async def progress(self):
+                self.reads += 1
+                return {"state": self.reads, "phase": phases[self.reads - 1], "product": 0}
+
+            async def alerts(self):
+                return []
+
+            async def counters(self):
+                return {}
+
+            async def disconnect(self):
+                pass
+
+        machine = bridge.Bridge()
+        machine.client = mock.Mock()
+        pauses = []
+
+        async def pause(seconds):
+            pauses.append(seconds)
+
+        fake_py_jura = types.SimpleNamespace(machines=types.SimpleNamespace(ARTICLE_NAMES={15377: "E6 (EB)"}))
+        with mock.patch.dict(sys.modules, {"py_jura": fake_py_jura, "py_jura.machines": fake_py_jura.machines}), \
+                mock.patch.object(machine, "pause", pause), mock.patch.object(machine, "read_counters", mock.AsyncMock()), \
+                self.assertLogs("coffee-machine", "INFO") as logs:
+            asyncio.run(machine.session(types.SimpleNamespace(JuraBle=Machine)))
+        self.assertEqual(pauses, [bridge.IDLE_PROGRESS_SECONDS, bridge.PROGRESS_SECONDS, bridge.IDLE_PROGRESS_SECONDS])
+        self.assertTrue(any("session ended after" in line and "connection lost" in line for line in logs.output))
+
+    def test_a_message_ends_the_pause(self):
+        import asyncio  # noqa: PLC0415
+        import time  # noqa: PLC0415
+        from unittest import mock  # noqa: PLC0415
+
+        sys.path.insert(0, str(settings.BASE_DIR / "coffee-machine"))
+        try:
+            import bridge  # noqa: PLC0415
+        finally:
+            sys.path.pop(0)
+
+        machine = bridge.Bridge()
+        machine.client = mock.Mock()
+
+        async def run():
+            machine.loop = asyncio.get_running_loop()
+            started = time.monotonic()
+            machine.loop.call_later(0.05, machine._on_message, None, None,
+                                    mock.Mock(topic="coffeemachine/cmd", payload=b'{"action": "refresh"}'))
+            await machine.pause(5)
+            woke = time.monotonic() - started
+            await machine.pause(0.01)  # nothing new: the full pause, however short
+            machine.inbox.put_nowait(("cmd", {}))
+            before = time.monotonic()
+            await machine.pause(5)  # something already waiting: no pause at all
+            return woke, time.monotonic() - before
+
+        woke, waited = asyncio.run(run())
+        self.assertLess(woke, 1)
+        self.assertLess(waited, 1)
+
     def test_since_when_the_machine_is_gone(self):
         """Switched off is "not found" (drivers.jura_ble.NotFound): since when goes into the state - the kiosk's
         night follows it - and only a connection clears it."""
@@ -341,3 +444,157 @@ class ConnectTimeoutTestCase(SimpleTestCase):
             with self.assertRaises(RuntimeError):
                 asyncio.run(machine.session(types.SimpleNamespace(JuraBle=Back)))
         self.assertIsNone(machine.state["missing_since"])  # and stays so when that session ends
+
+    def test_the_state_says_since_when_the_connection_is_gone(self):
+        """lost_at: whoever is in line waits for the connection from then on (coffee/turns.py)."""
+        from unittest import mock  # noqa: PLC0415
+
+        sys.path.insert(0, str(settings.BASE_DIR / "coffee-machine"))
+        try:
+            import bridge  # noqa: PLC0415
+        finally:
+            sys.path.pop(0)
+        machine = bridge.Bridge()
+        machine.client = mock.Mock()
+        machine.publish_state(connected=False)
+        self.assertIsNone(machine.state.get("lost_at"))  # never connected: nothing was lost
+        machine.publish_state(connected=True)
+        self.assertIsNone(machine.state["lost_at"])
+        with mock.patch.object(bridge.time, "time", return_value=1000.0):
+            machine.publish_state(connected=False)
+        with mock.patch.object(bridge.time, "time", return_value=1060.0):
+            machine.publish_state(connected=False, error="not found", force=True)
+        self.assertEqual(machine.state["lost_at"], 1000.0)  # since the drop, not the last attempt
+
+    def test_stop_ends_the_chain(self):
+        import asyncio  # noqa: PLC0415
+        from unittest import mock  # noqa: PLC0415
+
+        sys.path.insert(0, str(settings.BASE_DIR / "coffee-machine"))
+        try:
+            import bridge  # noqa: PLC0415
+            import policy as rules  # noqa: PLC0415
+        finally:
+            sys.path.pop(0)
+        machine, jura = bridge.Bridge(), mock.Mock(connected=True, lock=mock.AsyncMock())
+        machine.client = mock.Mock()
+        machine.tracker = rules.BrewTracker()
+        machine.event = mock.Mock()
+        machine.chain = rules.BrewChain(["a", "b", "c"], 3, {}, "app")
+        machine.tracker.expect("a", 3, 0.0)
+        asyncio.run(machine.command(jura, {"id": "x", "action": "stop"}))  # someone else's: nothing
+        machine.event.assert_not_called()
+        asyncio.run(machine.command(jura, {"id": "a", "action": "stop"}))
+        self.assertEqual([(c.args[0]["request_id"], c.args[0]["reason"]) for c in machine.event.call_args_list],
+                         [("b", "stopped"), ("c", "stopped")])
+
+    def test_the_keys_are_free_while_it_brews(self):
+        """Unlocked with the product's start, locked again right after its end."""
+        import asyncio  # noqa: PLC0415
+        from unittest import mock  # noqa: PLC0415
+
+        sys.path.insert(0, str(settings.BASE_DIR / "coffee-machine"))
+        try:
+            import bridge  # noqa: PLC0415
+        finally:
+            sys.path.pop(0)
+        machine = bridge.Bridge()
+        machine.client = mock.Mock()
+        machine.config["block_manual"] = True
+        sent, steps = [], iter(["idle", "idle", "starting", "dispensing", "dispensing", "idle", "idle"])
+        frames = {"idle": MANUAL[0], "starting": MANUAL[1], "dispensing": MANUAL[3]}
+
+        class Jura:
+            connected, article, locked, step = True, 15377, False, ""
+
+            def __init__(self, address):
+                pass
+
+            async def progress(self):
+                self.step = next(steps, "")
+                if not self.step:
+                    self.connected = False
+                    raise RuntimeError("test over")
+                return codec.progress(H(frames[self.step]))
+
+            async def alerts(self):
+                return [{"key": "lockedkeys", "blocking": False}] if self.locked else []
+
+            async def lock(self, locked):
+                self.locked = locked
+                sent.append((self.step, locked))
+
+            connect = disconnect = mock.AsyncMock()
+            about = mock.AsyncMock(return_value={"firmware": "", "bluefrog": ""})
+
+        stubs = {"py_jura": mock.Mock(machines=mock.Mock(ARTICLE_NAMES={}))}
+        with mock.patch.dict(sys.modules, stubs), mock.patch.object(bridge, "machine_class", return_value=Jura), \
+                mock.patch.object(machine, "publish_products", mock.AsyncMock()), \
+                mock.patch.object(machine, "pause", mock.AsyncMock(), create=True), \
+                mock.patch.object(machine, "_idle", mock.AsyncMock()), \
+                mock.patch.object(machine, "handle", mock.AsyncMock()):
+            try:
+                asyncio.run(machine.session(None))
+            except RuntimeError:
+                pass
+        self.assertEqual(sent[:3], [("idle", True), ("starting", False), ("idle", True)])  # never while busy
+
+    def test_ready_for_the_next_brew(self):
+        sys.path.insert(0, str(settings.BASE_DIR / "coffee-machine"))
+        try:
+            import policy as rules  # noqa: PLC0415
+        finally:
+            sys.path.pop(0)
+        ready = rules.Readiness(0)
+        self.assertTrue(ready.update("idle", ["coffee_ready"], 0))  # just connected
+        self.assertFalse(ready.update("dispensing", ["coffee_ready"], 10))
+        self.assertFalse(ready.update("done", ["coffee_ready"], 20))  # the message from before the product
+        self.assertFalse(ready.update("done", [], 30))
+        self.assertTrue(ready.update("done", ["coffee_ready"], 50))
+        self.assertTrue(ready.update("done", [], 20 + rules.READY_SILENT))  # a model that never says it
+
+    def test_a_machine_that_is_off_is_looked_for_seldom_and_briefly(self):
+        """Every scan's start and stop is where the Pi's own radio sticks: after ABSENT_AFTER attempts that found
+        nothing, short scans every ABSENT_PAUSE - in full again once anything but "not found" happens."""
+        import asyncio  # noqa: PLC0415
+        import types  # noqa: PLC0415
+        from unittest import mock  # noqa: PLC0415
+
+        sys.path.insert(0, str(settings.BASE_DIR / "coffee-machine"))
+        try:
+            import bridge  # noqa: PLC0415
+        finally:
+            sys.path.pop(0)
+
+        class Gone(Exception):
+            missing = True
+
+        scans = []
+
+        class Machine:
+            def __init__(self, address):
+                self.scan_seconds = 40
+
+            async def connect(self):
+                scans.append(self.scan_seconds)
+                raise Gone("not found")
+
+        machine = bridge.Bridge()
+        machine.client = mock.Mock()
+        module = types.SimpleNamespace(JuraBle=Machine)
+        pauses = []
+        for failures in range(1, bridge.ABSENT_AFTER + 2):
+            with self.assertRaises(Gone) as caught:
+                asyncio.run(machine.session(module))
+            machine.count_absent(caught.exception)
+            pauses.append(machine.reconnect_pause(failures))
+        self.assertEqual(scans, [40] * bridge.ABSENT_AFTER + [bridge.ABSENT_SCAN_SECONDS])
+        self.assertEqual(pauses[:2], list(bridge.RECONNECT_BACKOFF[1:3]))
+        self.assertEqual(pauses[-1], bridge.ABSENT_PAUSE)
+        # A pause and a scan keep the state fresh enough for the night that follows the machine.
+        from dashboard import night  # noqa: PLC0415
+        self.assertLess(bridge.ABSENT_PAUSE + bridge.ABSENT_SCAN_SECONDS + bridge.CONNECT_TIMEOUT,
+                        night.BRIDGE_FRESH_SECONDS)
+
+        machine.count_absent(RuntimeError("Operation already in progress"))  # the radio: the machine may be there
+        self.assertEqual(machine.reconnect_pause(5), bridge.RECONNECT_BACKOFF[-1])

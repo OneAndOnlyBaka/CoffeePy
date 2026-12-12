@@ -37,10 +37,20 @@ HA_BREW = os.environ.get("HA_BREW", "false").lower() == "true"
 SIMULATE = os.environ.get("MACHINE_SIMULATE", "false").lower() == "true"
 
 PROGRESS_SECONDS = 1.0
+# Idle - nothing brewing, nothing asked - the progress is read this seldom: every read goes over the Pi's own
+# radio, whose UART garbles frames and sometimes sticks (2026-11-29). A command wakes the loop at once.
+IDLE_PROGRESS_SECONDS = 3.0
 ALERT_SECONDS = 5.0
 COUNTER_SECONDS = 15 * 60
 COUNTERS_AFTER_BREW = 5.0  # the machine counts a product a few seconds after it ended
 RECONNECT_BACKOFF = (5, 10, 30, 60)
+# Not found ABSENT_AFTER times in a row: switched off - looked for with short scans, every ABSENT_PAUSE. Every
+# scan's start and stop is where the Pi's own radio sticks, and its advertising reports are what the UART garbles
+# (2026-11-29: 40 s of every 100 s scanning all night). The night's "back on" waits up to one pause longer;
+# a pause plus a scan stays well inside dashboard/night.py's BRIDGE_FRESH_SECONDS, which the attempts keep fresh.
+ABSENT_AFTER = 3
+ABSENT_PAUSE = 105
+ABSENT_SCAN_SECONDS = 15
 # A connect that hasn't finished by then never will: on 2026-11-23 one waited five hours for BlueZ (the
 # machine removed from it, no scan running) - and the kiosk's machine stayed "not connected" all along.
 # The driver's own scans take up to SCAN_ATTEMPTS x SCAN_SECONDS (40 s), a connect up to three tries.
@@ -59,6 +69,8 @@ class Bridge:
     def __init__(self):
         self.loop = None
         self.inbox = asyncio.Queue()
+        self.wake = asyncio.Event()  # set by every message: the session's pause ends early
+        self.absent = 0  # attempts in a row that found no machine at all
         self.config = env_config()
         self.config_changed = asyncio.Event()
         self.state = {"connected": False, "alerts": [], "blocking": [], "locked": False,
@@ -89,6 +101,7 @@ class Bridge:
             log.warning("ignoring non-JSON message on %s", msg.topic)
             return
         self.loop.call_soon_threadsafe(self.inbox.put_nowait, (msg.topic.rsplit("/", 1)[-1], payload))
+        self.loop.call_soon_threadsafe(self.wake.set)
 
     def publish(self, topic, payload, retain=False, raw=False):
         self.client.publish(f"{PREFIX}/{topic}", payload if raw else json.dumps(payload), qos=1, retain=retain)
@@ -99,6 +112,13 @@ class Bridge:
             self.publish("status", status, retain=True, raw=True)
 
     def publish_state(self, **changes):
+        # Since when a connection is gone: whoever is in line waits for it from then on (coffee/turns.py) - the
+        # Pi's own radio loses it for seconds now and then.
+        if "connected" in changes:
+            if changes["connected"]:
+                changes["lost_at"] = None
+            elif self.state.get("connected"):
+                changes["lost_at"] = time.time()
         new = {**self.state, **changes}
         if new != self.state or changes.get("force"):
             new.pop("force", None)
@@ -138,6 +158,8 @@ class Bridge:
             await self.read_counters(machine)
         elif action == "brew":
             await self.brew(machine, request_id, cmd)
+        elif action == "stop":
+            await self.stop(machine, request_id)
         elif action == "simulate" and machine is not None and hasattr(machine, "simulate"):
             machine.simulate(cmd.get("alerts") or [])
 
@@ -183,6 +205,16 @@ class Bridge:
                     for action in chain.lost():
                         self.event({"type": "brew_failed", "request_id": action[1], "source": source,
                                     "product": product, "reason": "previous cup failed"})
+
+    async def stop(self, machine, request_id):
+        """The cups of a chain that haven't started aren't made. The one that runs is stopped at the machine:
+        nothing sent over Bluetooth does that, a key does - and they are unlocked while it brews (session)."""
+        chain = self.chain
+        if chain is None or request_id not in chain.ids:
+            return  # over already, or someone else's
+        for _fail, rid, reason in chain.stop():
+            self.event({"type": "brew_failed", "request_id": rid, "source": chain.source, "product": chain.product,
+                        "reason": reason})
 
     async def start(self, machine, request_id, product, options, source) -> bool:
         try:
@@ -232,6 +264,8 @@ class Bridge:
 
     async def session(self, mod):
         machine = machine_class(mod)(self.config["address"])
+        if self.absent >= ABSENT_AFTER:
+            machine.scan_seconds = ABSENT_SCAN_SECONDS  # a switched-on machine advertises its key within seconds
         self.tracker = policy.BrewTracker()
         try:
             await asyncio.wait_for(machine.connect(), CONNECT_TIMEOUT)
@@ -250,15 +284,18 @@ class Bridge:
         try:
             about = await machine.about()
             from py_jura import machines as known  # noqa: PLC0415
-            self.publish_state(connected=True, error="", missing_since=None, article=machine.article, firmware=about["firmware"],
+            self.publish_state(connected=True, ready=False, error="", missing_since=None, article=machine.article, firmware=about["firmware"],
                                bluefrog=about["bluefrog"], model=known.ARTICLE_NAMES.get(machine.article, ""))
             self.set_status("online")
             await self.publish_products(machine)
             loop = asyncio.get_running_loop()
+            started = loop.time()
             # The messages first: reading the counters takes the machine ~20 s (three statistics).
             next_alerts, next_counters = 0.0, loop.time() + ALERT_SECONDS
             counters_due = None
             lock_sent = -policy.RELOCK_SECONDS
+            released = False  # the keys unlocked for the product that runs
+            readiness = policy.Readiness(time.monotonic())
             while machine.connected and not self.config_changed.is_set():
                 await self.handle(machine)
                 now = loop.time()
@@ -270,23 +307,38 @@ class Bridge:
                         counters_due = now + COUNTERS_AFTER_BREW
                 await self.advance_chain(machine, events, prog, time.monotonic())
                 public = {k: v for k, v in prog.items() if k != "state"}
+                # Free while the machine makes something, so whoever stands there can stop it - it takes no second
+                # product meanwhile. Locked again right after: between two cups of a chain, too.
+                if released != (self.tracker.current is not None):
+                    released = not released
+                    next_alerts, lock_sent = 0.0, -policy.RELOCK_SECONDS
                 if now >= next_alerts:
                     alerts = await machine.alerts()
                     keys = [a["key"] for a in alerts]
-                    decision = policy.needs_lock(self.config["block_manual"], keys, lock_sent, now)
+                    decision = policy.needs_lock(self.config["block_manual"] and not released, keys, lock_sent, now)
+                    if decision and not policy.at_rest(public.get("phase", "idle")):
+                        decision = None  # never in the middle of something: a cleaning asks for its next key
                     if decision is not None:
                         await machine.lock(decision)
                         lock_sent = now
                     self.publish_state(progress=public, alerts=keys, locked="lockedkeys" in keys,
                                        blocking=[a["key"] for a in alerts if a["blocking"]])
                     self.alerts_at = time.monotonic()
+                    self.publish_state(ready=readiness.update(public.get("phase", ""), keys, time.monotonic()))
                     next_alerts = now + ALERT_SECONDS
+                elif not policy.at_rest(public.get("phase", "")):
+                    self.publish_state(progress=public, ready=readiness.update(public["phase"], [], time.monotonic()))
                 else:
                     self.publish_state(progress=public)
                 if now >= next_counters or (counters_due is not None and now >= counters_due):
                     await self.read_counters(machine)
                     next_counters, counters_due = now + COUNTER_SECONDS, None
-                await asyncio.sleep(PROGRESS_SECONDS)
+                busy = (self.tracker.busy() or not policy.at_rest(public.get("phase", "idle"))
+                        or (self.chain is not None and not self.chain.over) or counters_due is not None)
+                await self.pause(PROGRESS_SECONDS if busy else IDLE_PROGRESS_SECONDS)
+            # Ended without an exception: the link went (BlueZ said so) - said here, or it left no trace at all.
+            log.info("session ended after %.0f s: %s", loop.time() - started,
+                     "config changed" if self.config_changed.is_set() else "connection lost")
         finally:
             for event in self.tracker.lost():
                 self.event(event)
@@ -326,13 +378,35 @@ class Bridge:
                 continue
             try:
                 await self.session(load("simulator" if SIMULATE else self.config["driver"]))
-                failures = 0
+                failures = self.absent = 0
             except Exception as exc:  # noqa: BLE001 - logged, retried
-                log.warning("machine session ended: %s", exc)
+                log.warning("machine session ended: %s", str(exc) or type(exc).__name__)  # a timeout says nothing itself
                 failures += 1
+                self.count_absent(exc)
             self.set_status("offline")
-            if not self.config_changed.is_set():
-                await self._idle(RECONNECT_BACKOFF[min(failures, len(RECONNECT_BACKOFF) - 1)])
+            if self.config_changed.is_set():
+                self.absent = 0  # another machine, maybe: looked for in full
+            else:
+                await self._idle(self.reconnect_pause(failures))
+
+    def count_absent(self, exc):
+        # Seen without its key, or the radio failed: there after all, looked for in full again.
+        self.absent = self.absent + 1 if getattr(exc, "missing", False) else 0
+
+    def reconnect_pause(self, failures):
+        if self.absent >= ABSENT_AFTER:
+            return ABSENT_PAUSE
+        return RECONNECT_BACKOFF[min(failures, len(RECONNECT_BACKOFF) - 1)]
+
+    async def pause(self, seconds):
+        """Sleeps `seconds`, or until a message arrives."""
+        self.wake.clear()
+        if not self.inbox.empty():
+            return
+        try:
+            await asyncio.wait_for(self.wake.wait(), seconds)
+        except TimeoutError:
+            pass
 
     async def _idle(self, seconds):
         """Waits for a config change (or `seconds`), answering commands meanwhile."""

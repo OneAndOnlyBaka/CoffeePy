@@ -18,7 +18,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_POST
 
-from coffee import backups, machine, machine_image
+from coffee import backups, care, machine, machine_image
 from coffee.models import CoffeeSort, MachineDispense, MachineIncident, MachineMaintenance, MachineProduct, MachineSupply
 
 from . import audit
@@ -65,7 +65,8 @@ def device(request):
                         audit.log(request, "coffee_sort.sync", details=f"offered: {', '.join(offered)}"[:500])
                 sent = machine.send_config()
                 audit.log(request, "coffee_machine.update", details=(
-                    f"{settings_.driver}, {settings_.adapter}, keys {'locked' if settings_.block_manual else 'free'}"))
+                    f"{settings_.driver}, {settings_.adapter}, keys {'locked' if settings_.block_manual else 'free'}"
+                    f"{', care by members' if settings_.care_by_members else ''}"))
                 messages.success(request, _("Saved.") if sent else
                                  _("Saved - the machine connection takes it over within a minute."))
                 return redirect("dashboard:device")
@@ -141,6 +142,18 @@ def device(request):
             settings_.save(update_fields=["photo", "photo_type", "photo_digest"])
             audit.log(request, "coffee_machine.photo_remove")
             messages.success(request, _("The photo is removed - the drawing shows again."))
+            return redirect("dashboard:device")
+        elif action == "care_start":
+            if care.start(request.user.get_username()):
+                audit.log(request, "machine.care_start")
+                messages.success(request, _("The machine's keys are unlocked - please end the care when you are done."))
+            else:
+                messages.error(request, _("Not now - the machine is making something."))
+            return redirect("dashboard:device")
+        elif action == "care_end":
+            if care.finish():
+                audit.log(request, "machine.care_end")
+                messages.success(request, _("The care is done - orders go on."))
             return redirect("dashboard:device")
         elif action == "reboot":
             backups.storage_request("reboot", requested_by=request.user.get_username())

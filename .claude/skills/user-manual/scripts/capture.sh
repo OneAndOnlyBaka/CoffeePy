@@ -65,7 +65,14 @@ if wants kiosk; then
 		"${PI}/pi.sh" "rm -rf /tmp/manual; python3 -I /tmp/capture_web.py de en --only kiosk ${SHOTS_ARG[*]}"
 	fi
 	mkdir -p "${OUT}"
-	scp -q -r "${PI_USER}@${PI_HOST}:/tmp/manual/." "${OUT}/"
+	# The test Pi's WiFi drops out for minutes now and then (2026-12-12) - and a failed copy lost the whole run,
+	# the cleanup removes /tmp/manual.
+	for attempt in 1 2 3 4 5 6 7 8 9 10; do
+		scp -q -r "${PI_USER}@${PI_HOST}:/tmp/manual/." "${OUT}/" && break
+		[ "${attempt}" = 10 ] && exit 1
+		echo "copy failed, retrying in 30 s" >&2
+		sleep 30
+	done
 fi
 
 areas=""

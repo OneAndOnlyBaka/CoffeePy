@@ -28,7 +28,7 @@ import codec
 log = logging.getLogger("coffee-machine.jura")
 
 HEARTBEAT_SECONDS = 9  # py-jura's; without it the BlueFrog drops the connection
-SCAN_ATTEMPTS = 4  # each up to SCAN_SECONDS: one advertisement in a few lacks the key
+SCAN_ATTEMPTS = 4  # x SCAN_SECONDS, one scan: one advertisement in a few lacks the key
 SCAN_SECONDS = 10
 # After this many failed connects in a row, the machine is removed from BlueZ and found afresh. Measured
 # 2026-11-23 on a Pi 3's own Bluetooth: after a garbled read the link died, BlueZ kept saying "connected", and
@@ -105,6 +105,7 @@ class JuraBle:
         self.article = None
         self.definition = None
         self.lost = asyncio.Event()
+        self.scan_seconds = SCAN_ATTEMPTS * SCAN_SECONDS  # shorter while the machine is off (bridge.ABSENT_SCAN_SECONDS)
         self._heartbeat = None
         self._lock = asyncio.Lock()  # one GATT exchange at a time: the statistics take several
         # The last frames that decoded soundly (codec.sound) - what a garbled read is answered with.
@@ -130,12 +131,8 @@ class JuraBle:
         _failed_connects = 0
 
     async def _connect(self, found):
-        device, data = None, None
-        for _ in range(SCAN_ATTEMPTS):
-            device, data = await self._find()
-            found["device"] = device or found.get("device")
-            if device is not None and data is not None:
-                break
+        device, data = await self._find(self.scan_seconds)
+        found["device"] = device
         if device is None:
             raise NotFound(f"{self.address} not found")
         if data is None:
@@ -150,7 +147,11 @@ class JuraBle:
         log.info("connected to %s (article %s, %s)", self.address, self.article,
                  self.definition.name if self.definition else "no machine definition")
 
-    async def _find(self):
+    async def _find(self, seconds):
+        """One scan until an advertisement with the key came, at most `seconds`. One, not one per try: the
+        Pi's own radio stuck while starting and stopping scans (LE Set Scan Enable/Parameters timing out,
+        2026-11-29), and a running scan reports the next advertisement anyway - a keyless one changes into
+        one with the key."""
         result = {}
 
         def seen(dev, adv):
@@ -162,7 +163,7 @@ class JuraBle:
                 result["data"] = parsed
 
         async with BleakScanner(detection_callback=seen):
-            for _ in range(SCAN_SECONDS * 10):
+            for _ in range(int(seconds * 10)):
                 if "data" in result:
                     break
                 await asyncio.sleep(0.1)
