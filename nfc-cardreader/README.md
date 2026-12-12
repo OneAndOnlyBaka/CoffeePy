@@ -62,6 +62,16 @@ for unsupported cards/commands they simply stay `null`.
 | `READER_BEEP` | `0` | `1` lets the reader beep on every card it detects (its own default); sent at each reader session through the PC/SC escape channel, which the image enables (`ifdDriverOptions 0x0001`) |
 | `READER_LED` | `0` | `0` keeps the reader dark: its firmware lights the red LED while it polls for cards, so the bridge switches that polling off and asks the PN532 for a card itself, every 0.2s (`InListPassiveTarget` through "Direct Transmit"). pcscd sees no card then - events carry no `atr`, and `card_type` only what the SAK says for certain. `1` leaves polling and LED to the firmware, cards come through pcscd |
 
+## A reader that gets stuck
+
+The ACR122U can stop answering while it stays on the USB bus (2026-12-11: after one failed transfer, for hours).
+Restarting pcscd or the container doesn't help then; a reset of its USB port does. The bridge notices - a command
+fails right after the reader was opened anew, nothing got through for 45 s, or pcscd doesn't list a reader that is
+on the bus - publishes `offline` and ends with exit code 3. `restart: unless-stopped` brings the container back,
+and `entrypoint.sh` resets the reader's port ([usb_reset.py](usb_reset.py)) before it starts pcscd, at every start. If the reader comes back under a new device number, which
+the running container has no node for, it starts once more without a reset.
+A single failed transfer is only reopened, without any of that.
+
 ## Build (multi-arch)
 
 ```bash

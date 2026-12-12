@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+import threading
 import time
 
 import paho.mqtt.client as mqtt
@@ -11,6 +12,8 @@ from smartcard.scard import (SCARD_CTL_CODE, SCARD_LEAVE_CARD, SCARD_PROTOCOL_UN
                              SCardEstablishContext, SCardGetErrorMessage, SCardReleaseContext)
 from smartcard.System import readers
 from smartcard.util import toHexString
+
+from usb_reset import find_reader
 
 logging.basicConfig(
     level=os.environ.get("LOG_LEVEL", "INFO"),
@@ -391,8 +394,45 @@ SAK_CARD_TYPES = {
 }
 
 
+# A poll takes ~25ms, a stuck reader holds the call for half a minute up to ten (libccid's timeouts).
+STUCK_SECONDS = 45
+# Answers that are none, in a row (5s): a card lying there spoils every other one at most.
+NO_ANSWER_LIMIT = 25
+
+
 class ReaderError(Exception):
     pass
+
+
+class ReaderStuck(Exception):
+    """The reader is plugged in but doesn't work, and asking again won't change that."""
+
+
+class Watchdog:
+    """Ends the process once nothing called alive() for STUCK_SECONDS - from a thread of its own, because a
+    stuck reader blocks the main one inside pcscd. The container then starts again and entrypoint.sh resets
+    the reader's USB port; until a reader works again the broker says "offline" (the last will), and the
+    kiosk that there is no card reader. On 2026-12-11 the bridge said "online" for four hours instead."""
+
+    def __init__(self, seconds=STUCK_SECONDS, end=lambda: os._exit(3)):
+        self.seconds, self.end = seconds, end
+        self.alive()
+
+    def alive(self):
+        self.last = time.monotonic()
+
+    def check(self):
+        if time.monotonic() - self.last > self.seconds:
+            log.error("Reader stuck for %ss - restarting to reset its USB port", self.seconds)
+            self.end()
+
+    def run(self):
+        while True:
+            time.sleep(1)
+            self.check()
+
+    def start(self):
+        threading.Thread(target=self.run, daemon=True).start()
 
 
 class Reader:
@@ -403,6 +443,7 @@ class Reader:
 
     def __init__(self, name):
         self.name = name
+        self.no_answers = 0
         hr, self.context = SCardEstablishContext(SCARD_SCOPE_USER)
         if hr != 0:
             raise ReaderError(f"no PC/SC context: {SCardGetErrorMessage(hr)}")
@@ -432,37 +473,37 @@ class Reader:
 
 def configure_reader(reader):
     """Sends the reader its settings; True if it is dark now and leaves the polling to the
-    bridge. Never fatal: a reader that won't take them still reads cards the firmware's way."""
-    try:
-        response = reader.escape(SET_BUZZER_ON_DETECTION)
-        if response[:2] == [0x90, 0x00]:
-            log.info("Reader beep on card detection: %s", "on" if READER_BEEP else "off")
-        else:
-            log.warning("Reader did not take the beep setting: %s", toHexString(response))
+    bridge. A reader that refuses them still reads cards the firmware's way; one that doesn't
+    answer at all is stuck (ReaderError) and wouldn't."""
+    response = reader.escape(SET_BUZZER_ON_DETECTION)
+    if response[:2] == [0x90, 0x00]:
+        log.info("Reader beep on card detection: %s", "on" if READER_BEEP else "off")
+    else:
+        log.warning("Reader did not take the beep setting: %s", toHexString(response))
 
-        # Also sent to switch it back on: the reader keeps the parameter while it has power,
-        # a container that restarts with READER_LED=1 finds it as the last one left it.
-        polling = PICC_POLLING_ON if READER_LED else PICC_POLLING_OFF
-        response = reader.escape([0xFF, 0x00, 0x51, polling, 0x00])
-        if response != [0x90, polling]:
-            log.warning("Reader did not take the polling setting: %s", toHexString(response))
-            return False
-        if READER_LED:
-            return False
-        response = reader.escape(LEDS_OFF)
-        if response[:1] != [0x90]:
-            log.warning("Reader did not switch its LEDs off: %s", toHexString(response))
-        log.info("Reader LED: off - the bridge polls for cards itself")
-        return True
-    except ReaderError as exc:
-        log.warning("Reader settings not sent: %s", exc)
+    # Also sent to switch it back on: the reader keeps the parameter while it has power,
+    # a container that restarts with READER_LED=1 finds it as the last one left it.
+    polling = PICC_POLLING_ON if READER_LED else PICC_POLLING_OFF
+    response = reader.escape([0xFF, 0x00, 0x51, polling, 0x00])
+    if response != [0x90, polling]:
+        log.warning("Reader did not take the polling setting: %s", toHexString(response))
         return False
+    if READER_LED:
+        return False
+    response = reader.escape(LEDS_OFF)
+    if response[:1] != [0x90]:
+        log.warning("Reader did not switch its LEDs off: %s", toHexString(response))
+    log.info("Reader LED: off - the bridge polls for cards itself")
+    return True
 
 
 def list_target(reader):
     """Asks the PN532 for one ISO 14443 type A card in the field (InListPassiveTarget) -
     None without one, which it says within ~25ms."""
     answer = reader.pn532([0xD4, 0x4A, 0x01, 0x00])
+    reader.no_answers = 0 if answer else reader.no_answers + 1
+    if reader.no_answers >= NO_ANSWER_LIMIT:
+        raise ReaderError("no answer to the search for cards")
     # targets, target number, ATQA (2), SAK, UID length, UID
     if not answer or answer[0] < 1 or len(answer) < 6 or len(answer) < 6 + answer[5]:
         return None
@@ -490,7 +531,7 @@ def read_pages_pn532(reader):
     return read
 
 
-def poll_cards(publisher, reader):
+def poll_cards(publisher, reader, watchdog):
     """The dark reader's card loop, until the reader stops answering (ReaderError)."""
     card, since, misses = None, None, 0
 
@@ -500,6 +541,7 @@ def poll_cards(publisher, reader):
 
     while True:
         target = list_target(reader)
+        watchdog.alive()
         if target and target["uid"] != card:
             if card:
                 removed()
@@ -531,17 +573,21 @@ def _list_readers():
         return []
 
 
-def wait_for_reader():
+def wait_for_reader(watchdog):
+    """Until pcscd has a reader. None plugged in is fine for as long as it takes; one that is on the bus
+    but not in pcscd's list is stuck, and the watchdog's time runs."""
     while True:
         found = _list_readers()
         if found:
             log.info("Found reader(s): %s", found)
             return found
+        if find_reader() is None:
+            watchdog.alive()
         log.info("No PC/SC reader found yet, retrying in %ss...", READER_POLL_INTERVAL_SECONDS)
         time.sleep(READER_POLL_INTERVAL_SECONDS)
 
 
-def run_session(publisher):
+def run_session(publisher, watchdog):
     """Covers one reader-attached session: builds a fresh CardMonitor/TagObserver and
     polls reader presence *from this thread* until the reader disappears, then tears
     down and returns so main() can wait for it to come back.
@@ -554,18 +600,28 @@ def run_session(publisher):
     "up" forever with no way to ever see another card again. Polling readers() directly
     from here, each iteration, is an independent liveness check that doesn't depend on
     that thread staying healthy."""
-    reader = None
     try:
         reader = Reader(str(_list_readers()[0]))
-    except (IndexError, ReaderError) as exc:
-        log.warning("Reader settings not sent: %s", exc)
-    if reader and configure_reader(reader):
+    except IndexError:
+        return  # gone again
+    except ReaderError as exc:
+        raise ReaderStuck(exc) from exc
+    try:
+        dark = configure_reader(reader)
+    except ReaderError as exc:
+        reader.close()
+        if find_reader() is None:
+            return  # unplugged meanwhile
+        raise ReaderStuck(exc) from exc
+    watchdog.alive()
+    if dark:
         publisher.publish_status(True)
         log.info("Polling for NFC tags, publishing to topic '%s' ...", MQTT_TOPIC)
         try:
-            poll_cards(publisher, reader)
+            poll_cards(publisher, reader, watchdog)
         except ReaderError as exc:
             log.warning("Reader stopped answering (%s) - waiting for it to come back", exc)
+            publisher.publish_status(False)  # first: closing a stuck reader can take a while
             # wait_for_reader may still find it listed (a pcscd stuck on an unplugged
             # reader, see entrypoint.sh): not a loop without a pause.
             time.sleep(READER_POLL_INTERVAL_SECONDS)
@@ -573,8 +629,7 @@ def run_session(publisher):
             reader.close()
             publisher.publish_status(False)
         return
-    if reader:
-        reader.close()
+    reader.close()
 
     observer = TagObserver(publisher)
     monitor = CardMonitor()
@@ -583,6 +638,7 @@ def run_session(publisher):
     log.info("Listening for NFC tags, publishing to topic '%s' ...", MQTT_TOPIC)
     try:
         while _list_readers():
+            watchdog.alive()
             time.sleep(READER_POLL_INTERVAL_SECONDS)
         log.warning("Reader disappeared - waiting for it to come back")
     finally:
@@ -592,12 +648,17 @@ def run_session(publisher):
 
 def main():
     publisher = MqttPublisher()
+    watchdog = Watchdog()
+    watchdog.start()
     try:
         while True:
-            wait_for_reader()
-            run_session(publisher)
+            wait_for_reader(watchdog)
+            run_session(publisher, watchdog)
     except KeyboardInterrupt:
         pass
+    except ReaderStuck as exc:
+        log.error("Reader does not answer (%s) - restarting to reset its USB port", exc)
+        watchdog.end()
 
 
 if __name__ == "__main__":
