@@ -29,10 +29,12 @@ here later shows up in them without a restart (docker-compose.yml).
 
 Python's standard library only: it runs on the plain Raspberry Pi OS python3.
 """
+import fcntl
 import json
 import os
 import re
 import socket
+import struct
 import subprocess
 import sys
 import time
@@ -80,6 +82,12 @@ SYS_SERIAL_BT = Path(os.environ.get("COFFEEPY_SYS_SERIAL_BT", "/sys/bus/serial/d
 BT_STUCK = re.compile(r"hci\d+: (.*tx timeout|.*failed:? \(?-110\)?|Unable to disable scanning)")
 BT_RESET_SECONDS = 600  # at most one reset in this time: a chip that stays stuck isn't reset every cycle
 BT_MISSING_SECONDS = 120  # the radio wanted, its UART bound, and no adapter this long: stuck as well
+# An adapter without an address counts as none: on 2026-12-22 the firmware load at boot timed out ("command
+# 0x0c14 tx timeout") and left hci0 there - down, address 00:00:00:00:00:00 - for as long as nobody bound it again.
+# Down alone is no sign: BlueZ powers an adapter down when nothing wants it. The address is asked with
+# HCIGETDEVINFO (_IOR('H', 211, int)) - sysfs doesn't carry it; in struct hci_dev_info it sits after the
+# 2-byte id and the 8-byte name, and the struct is 92 bytes long.
+HCIGETDEVINFO = 0x800448D3
 
 
 def log(message):
@@ -382,6 +390,36 @@ def set_overlay(present):
     return True
 
 
+def boot_time():
+    """When this boot began, as a Unix time - where the first look into the kernel log starts."""
+    try:
+        with open("/proc/stat") as stat:
+            return next(float(line.split()[1]) for line in stat if line.startswith("btime "))
+    except (OSError, StopIteration, ValueError, IndexError):
+        return time.time()
+
+
+def adapter_address(name):
+    """The address the kernel has for an adapter ("hci0"), or None when it can't be asked."""
+    try:
+        index = int(name.removeprefix("hci"))
+        # The kernel's numbers where a Python was built without them (31 and 1, include/net/bluetooth).
+        family, protocol = getattr(socket, "AF_BLUETOOTH", 31), getattr(socket, "BTPROTO_HCI", 1)
+        with socket.socket(family, socket.SOCK_RAW, protocol) as hci:
+            info = fcntl.ioctl(hci, HCIGETDEVINFO, struct.pack("<H", index) + bytes(90))
+    except (AttributeError, OSError, ValueError):
+        return None
+    return info[10:16]
+
+
+def usable_adapters():
+    """The adapters that came up: "hci0:64" is a connection, not an adapter; one the kernel has no address for
+    never finished starting. One that can't be asked counts as usable - better no reset than one too many."""
+    if not SYS_BLUETOOTH.is_dir():
+        return []
+    return [path for path in SYS_BLUETOOTH.iterdir() if ":" not in path.name and adapter_address(path.name) != bytes(6)]
+
+
 def kernel_log(since):
     """The kernel's messages since a Unix time, one per line."""
     result = subprocess.run(("journalctl", "-k", "-o", "cat", "--no-pager", "--since", f"@{int(since)}"),
@@ -399,7 +437,7 @@ def watch_onboard_bluetooth(now=None):
         bluetooth["watched"] = now
         return False
     devices = sorted(SYS_SERIAL_BT.glob("serial*"))
-    adapters = list(SYS_BLUETOOTH.iterdir()) if SYS_BLUETOOTH.is_dir() else []
+    adapters = usable_adapters()
     if adapters or not devices or overlay_set():  # an adapter, or none to be had before the restart
         bluetooth.pop("missing_since", None)
     else:
@@ -407,7 +445,11 @@ def watch_onboard_bluetooth(now=None):
     if now - bluetooth.get("reset_at", 0) < BT_RESET_SECONDS:
         # "watched" stays where it was: what the kernel says meanwhile - a reset that failed - is read after it.
         return False
-    since, bluetooth["watched"] = bluetooth.get("watched", now), now
+    # The first look reads the whole boot - while there is no usable adapter: a chip that failed while the system
+    # started (2026-12-22, before this helper ran) says so only then. One that works by now had its trouble
+    # fixed meanwhile: the helper's own restart read it once more and reset a working radio.
+    since = bluetooth.get("watched") or (now if adapters else boot_time())
+    bluetooth["watched"] = now
     stuck = next((line.strip() for line in kernel_log(since).splitlines() if BT_STUCK.search(line)), None)
     if stuck is None and now - bluetooth.get("missing_since", now) >= BT_MISSING_SECONDS:
         stuck = f"no adapter for {int(now - bluetooth['missing_since'])}s"
