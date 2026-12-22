@@ -140,7 +140,7 @@ class StorageHelperTestCase(SimpleTestCase):
         self.adapters = self.root / "sys-bluetooth"
         # The adapters' addresses: unknown (as off a Pi) unless a test sets them - never this machine's own radio.
         self.addresses = {}
-        self.real_adapter_address = self.helper.adapter_address
+        self.real_adapter_address, self.real_boot_time = self.helper.adapter_address, self.helper.boot_time
         for name, value in (("BOOT_CONFIG", self.boot_config), ("SYS_BLUETOOTH", self.adapters),
                             ("adapter_address", self.addresses.get), ("boot_time", lambda: 900.0)):
             patcher = mock.patch.object(self.helper, name, value)
@@ -513,6 +513,14 @@ class StorageHelperTestCase(SimpleTestCase):
         self.assertFalse(self.helper.watch_onboard_bluetooth(1000))
         self.assertFalse(self.helper.watch_onboard_bluetooth(1000 + 2 * self.helper.BT_MISSING_SECONDS))
         self.assertEqual(self.events_details("bluetooth.reset"), [])
+
+    def test_the_boot_time_from_the_kernel(self):
+        stat = "cpu  1 2 3\nctxt 99\nbtime 1797894750\nprocesses 7\n"
+        with mock.patch.object(self.helper, "open", mock.mock_open(read_data=stat), create=True):
+            self.assertEqual(self.real_boot_time(), 1797894750.0)
+        with mock.patch.object(self.helper, "open", side_effect=OSError(2, "No such file"), create=True), \
+                mock.patch.object(self.helper.time, "time", return_value=1234.0):
+            self.assertEqual(self.real_boot_time(), 1234.0)  # not Linux: from now on, as before
 
     def test_the_address_from_the_kernel(self):
         """struct hci_dev_info as the kernel fills it: id, name, then the address (little-endian, as hciconfig
