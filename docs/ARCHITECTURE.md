@@ -66,14 +66,19 @@ and what the device measurably needs (CPU, RAM, SD card, boot times).
 
 ![The housing](pictures/housing.jpg)
 
-[housing/](../housing/) holds the desk housing carried over from V1 - it fits V2 unchanged,
-since the hardware did not change:
+[housing/](../housing/) holds the "mug" desk housing, designed for V2 (December 2026) and printed in ABS:
+a lower part with the display box, the card box and the logo and NFC badge printed in in a second colour, and a
+mug rim glued on last. Threaded inserts instead of nuts, a USB-C panel socket for power, two keystone slots in
+the back wall (USB, RJ45). Its [README](../housing/README.md) ([Deutsch](../housing/README.de.md)) has the
+plates, settings and checks:
 
-- `housing/3D/` - STL files to print. `LCD_*` are the screen frame variants (`_H`
-  horizontal, `_V` vertical, `_V_T1`/`_V_T2` the two-part vertical version), `Card_*` the
-  card-reader holder in the matching orientations.
-- `housing/labels/` - printable labels: the front badge, the screen frame and the type
-  plate.
+- `housing/stl/` - every printed part on its own, in print orientation; `housing/platten/` - the four build
+  plates as Creality Print projects (K2 Plus, 0.4 mm), `housing/creality_print/` their presets.
+- `housing/anleitung/` - the assembly guide as PDF, [English](../housing/anleitung/CoffeePy_Assembly_Guide_EN.pdf)
+  and [German](../housing/anleitung/CoffeePy_Aufbauanleitung.pdf); the shopping lists as CSV next to the README.
+- `housing/pruefung/` - pictures from the checks: supports, top views, simulated warping.
+
+V1's housing (screen frames and card holders, stickers) is in the git history.
 
 ## The host
 
@@ -474,4 +479,4 @@ translated where it is shown.
 - `docs/` - this documentation, the manual in [English](MANUAL.en.md) and
   [German](MANUAL.de.md) with its screenshots under `pictures/manual/`, and `pictures/` the
   images the README shows.
-- `housing/` - STL files and labels for the desk housing ([Housing](#housing)).
+- `housing/` - the printable desk housing: parts, print plates, assembly guide ([Housing](#housing)).

@@ -98,10 +98,10 @@ Installation wegen des Bauens der App deutlich länger.
 
 ![Gehäuse](pictures/housing.jpg)
 
-Ein 3D-druckbares Gehäuse für Pi, 1024×600-Display und Leser liegt in [housing/](../housing/):
-die `LCD_*`-Rahmen und den passenden `Card_*`-Halter aus `housing/3D/` drucken (`_H` quer,
-`_V` hochkant, `_V_T1`/`_V_T2` für Drucker, die den Rahmen in zwei Teilen brauchen), die
-Aufkleber aus `housing/labels/` runden es ab. Jedes andere Gehäuse geht genauso.
+Ein 3D-druckbares Gehäuse für Pi, 7-Zoll-Display, Leser und Uhrmodul liegt in [housing/](../housing/): ein
+Unterteil mit eingedrucktem Logo und NFC-Badge, zwei Böden und ein Becherrand, in ABS. Die
+[Anleitung dort](../housing/README.de.md) hat die Druckplatten (Creality K2 Plus), die Einkaufsliste und die
+[Aufbauanleitung](../housing/anleitung/CoffeePy_Aufbauanleitung.pdf). Jedes andere Gehäuse geht genauso.
 
 ---
 

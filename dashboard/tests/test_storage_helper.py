@@ -6,6 +6,7 @@ import importlib.util
 import json
 import os
 import shutil
+import struct
 import subprocess
 import tempfile
 from pathlib import Path
@@ -137,7 +138,11 @@ class StorageHelperTestCase(SimpleTestCase):
         self.boot_config = self.root / "config.txt"
         self.boot_config.write_text("dtoverlay=vc4-kms-v3d\ndtoverlay=disable-bt\n")
         self.adapters = self.root / "sys-bluetooth"
-        for name, value in (("BOOT_CONFIG", self.boot_config), ("SYS_BLUETOOTH", self.adapters)):
+        # The adapters' addresses: unknown (as off a Pi) unless a test sets them - never this machine's own radio.
+        self.addresses = {}
+        self.real_adapter_address, self.real_boot_time = self.helper.adapter_address, self.helper.boot_time
+        for name, value in (("BOOT_CONFIG", self.boot_config), ("SYS_BLUETOOTH", self.adapters),
+                            ("adapter_address", self.addresses.get), ("boot_time", lambda: 900.0)):
             patcher = mock.patch.object(self.helper, name, value)
             patcher.start()
             self.addCleanup(patcher.stop)
@@ -467,6 +472,68 @@ class StorageHelperTestCase(SimpleTestCase):
         (self.adapters / "hci0").mkdir(parents=True)
         self.assertFalse(self.helper.watch_onboard_bluetooth(5000))
         self.assertNotIn("missing_since", self.helper.bluetooth)
+
+    def test_a_radio_that_failed_at_boot_is_bound_again(self):
+        """2026-12-22: the firmware load timed out at 00:12:53, before the helper's first look - which read the
+        kernel log only from then on, and left hci0 without an address until someone bound it again by hand."""
+        (self.adapters / "hci0").mkdir(parents=True)
+        self.addresses["hci0"] = bytes(6)
+        self.watch_with([(950, "Bluetooth: hci0: command 0x0c14 tx timeout"),
+                         (950, "Bluetooth: hci0: BCM: Reading local name failed (-110)")])
+        self.assertTrue(self.helper.watch_onboard_bluetooth(1000))
+        self.assertIn("0x0c14 tx timeout", self.events_details("bluetooth.reset")[0])
+
+    def test_a_restart_leaves_a_radio_alone_that_works_by_now(self):
+        """The same boot's trouble, fixed meanwhile: the helper restarted (an update, by hand) doesn't reset again."""
+        (self.adapters / "hci0").mkdir(parents=True)
+        self.addresses["hci0"] = bytes.fromhex("e36fdceb27b8")
+        kernel = [(950, "Bluetooth: hci0: command 0x0c14 tx timeout")]
+        self.watch_with(kernel)
+        self.assertFalse(self.helper.watch_onboard_bluetooth(1000))
+        kernel.append((1010, "Bluetooth: hci0: command 0x200c tx timeout"))  # what comes after it still counts
+        self.assertTrue(self.helper.watch_onboard_bluetooth(1020))
+        self.assertIn("0x200c", self.events_details("bluetooth.reset")[0])
+
+    def test_an_adapter_without_an_address_is_none(self):
+        (self.adapters / "hci0").mkdir(parents=True)
+        (self.adapters / "hci0:64").mkdir()  # a connection: no adapter of its own
+        self.addresses["hci0"] = bytes(6)
+        self.watch_with([])
+        self.assertFalse(self.helper.watch_onboard_bluetooth(1000))
+        self.assertTrue(self.helper.watch_onboard_bluetooth(1000 + self.helper.BT_MISSING_SECONDS))
+        # back with its address - down or not, BlueZ decides that: nothing to do
+        self.addresses["hci0"] = bytes.fromhex("e36fdceb27b8")
+        self.assertFalse(self.helper.watch_onboard_bluetooth(5000))
+        self.assertNotIn("missing_since", self.helper.bluetooth)
+        self.assertEqual(len(self.events_details("bluetooth.reset")), 1)
+
+    def test_an_adapter_whose_address_cant_be_asked_counts(self):
+        (self.adapters / "hci0").mkdir(parents=True)
+        self.watch_with([])  # no address known: treated as usable, never reset for it
+        self.assertFalse(self.helper.watch_onboard_bluetooth(1000))
+        self.assertFalse(self.helper.watch_onboard_bluetooth(1000 + 2 * self.helper.BT_MISSING_SECONDS))
+        self.assertEqual(self.events_details("bluetooth.reset"), [])
+
+    def test_the_boot_time_from_the_kernel(self):
+        stat = "cpu  1 2 3\nctxt 99\nbtime 1797894750\nprocesses 7\n"
+        with mock.patch.object(self.helper, "open", mock.mock_open(read_data=stat), create=True):
+            self.assertEqual(self.real_boot_time(), 1797894750.0)
+        with mock.patch.object(self.helper, "open", side_effect=OSError(2, "No such file"), create=True), \
+                mock.patch.object(self.helper.time, "time", return_value=1234.0):
+            self.assertEqual(self.real_boot_time(), 1234.0)  # not Linux: from now on, as before
+
+    def test_the_address_from_the_kernel(self):
+        """struct hci_dev_info as the kernel fills it: id, name, then the address (little-endian, as hciconfig
+        shows B8:27:EB:DC:6F:E3 reversed)."""
+        info = struct.pack("<H", 0) + b"hci0".ljust(8, b"\0") + bytes.fromhex("e36fdceb27b8") + bytes(76)
+        with mock.patch.object(self.helper.socket, "socket"), \
+                mock.patch.object(self.helper.fcntl, "ioctl", return_value=info) as ioctl:
+            self.assertEqual(self.real_adapter_address("hci0"), bytes.fromhex("e36fdceb27b8"))
+            self.assertEqual(ioctl.call_args.args[1], self.helper.HCIGETDEVINFO)
+            self.assertEqual(len(ioctl.call_args.args[2]), 92)
+            ioctl.side_effect = OSError(19, "No such device")
+            self.assertIsNone(self.real_adapter_address("hci0"))
+        self.assertIsNone(self.real_adapter_address("hci0:64"))  # a connection, not an adapter index
 
     def test_no_adapter_is_expected_before_the_restart_and_without_the_uart(self):
         driver = self.watch_with([])

@@ -159,8 +159,8 @@ Updates later on go the same way - as a file, uploaded in the dashboard:
 The V1 sources (`CoffeePy.py`, the Tkinter `gui/`, `lib/`, the Flask `web/` dashboard and
 the `setup_*.sh` scripts) are gone from the working tree - V2 replaces all of them and
 nothing in it depends on them. They remain in the git history if you need to look
-something up. What carried over unchanged: the 3D-printable housing
-([ARCHITECTURE.md](ARCHITECTURE.md#housing)) and your data. There is no in-place upgrade path
+something up. What carried over: your data. The
+3D-printable housing is a new one ([ARCHITECTURE.md](ARCHITECTURE.md#housing)); V1's is in the history too. There is no in-place upgrade path
 from a running V1 device: install V2 fresh and import the database.
 
 ### Migrating existing data
