@@ -94,10 +94,10 @@ considerably longer because it builds the app.
 
 ![Housing](pictures/housing.jpg)
 
-A 3D-printable housing for the Pi, the 1024×600 display and the reader is in
-[housing/](../housing/): print an `LCD_*` frame and the matching `Card_*` holder from
-`housing/3D/` (`_H` landscape, `_V` portrait, `_V_T1`/`_V_T2` for printers that need the frame
-in two parts); the labels in `housing/labels/` finish it off. Any other housing works just as well.
+A 3D-printable housing for the Pi, the 7-inch display, the reader and the clock module is in
+[housing/](../housing/): a lower part with the logo and NFC badge printed in, two bottom plates and a mug rim,
+in ABS. [Its README](../housing/README.md) has the print plates (Creality K2 Plus), the shopping list and the
+[assembly guide](../housing/anleitung/CoffeePy_Assembly_Guide_EN.pdf). Any other housing works just as well.
 
 ---
 
