@@ -80,8 +80,15 @@ SYS_SERIAL_BT = Path(os.environ.get("COFFEEPY_SYS_SERIAL_BT", "/sys/bus/serial/d
 # A reset that fails says so too: "BCM: Reading local name failed (-110)" on 2026-11-29, after which there was no
 # adapter - and nothing more in the kernel log - for 4h20m, until someone restarted the Pi.
 BT_STUCK = re.compile(r"hci\d+: (.*tx timeout|.*failed:? \(?-110\)?|Unable to disable scanning)")
-BT_RESET_SECONDS = 600  # at most one reset in this time: a chip that stays stuck isn't reset every cycle
+# At most one reset in this time: a chip that stays stuck isn't reset every cycle. Not more: on 2026-12-26 the
+# chip came back from every reset and stuck again 4-18 minutes later (undervoltage) - with ten minutes between
+# resets the machine was gone most of the time.
+BT_RESET_SECONDS = 120
 BT_MISSING_SECONDS = 120  # the radio wanted, its UART bound, and no adapter this long: stuck as well
+# How long the chip stays unbound - longer with every reset in a row that didn't bring an adapter back: on
+# 2026-12-26 six resets with 3 s failed in a row (undervoltage), one by hand with 20 s brought it back at once.
+# Not longer: the helper's loop waits meanwhile, and with it the stick's requests.
+BT_OFF_SECONDS = (3, 20, 30)
 # An adapter without an address counts as none: on 2026-12-22 the firmware load at boot timed out ("command
 # 0x0c14 tx timeout") and left hci0 there - down, address 00:00:00:00:00:00 - for as long as nobody bound it again.
 # Down alone is no sign: BlueZ powers an adapter down when nothing wants it. The address is asked with
@@ -440,6 +447,7 @@ def watch_onboard_bluetooth(now=None):
     adapters = usable_adapters()
     if adapters or not devices or overlay_set():  # an adapter, or none to be had before the restart
         bluetooth.pop("missing_since", None)
+        bluetooth.pop("failed_resets", None)
     else:
         bluetooth.setdefault("missing_since", now)
     if now - bluetooth.get("reset_at", 0) < BT_RESET_SECONDS:
@@ -455,13 +463,16 @@ def watch_onboard_bluetooth(now=None):
         stuck = f"no adapter for {int(now - bluetooth['missing_since'])}s"
     if not (stuck and devices):
         return False
+    failed = bluetooth.get("failed_resets", 0)  # the ones before this, which left no usable adapter
+    off = BT_OFF_SECONDS[min(failed, len(BT_OFF_SECONDS) - 1)]
     for device in devices:
         (SYS_SERIAL_BT / "unbind").write_text(device.name)
-        time.sleep(3)
+        time.sleep(off)
         (SYS_SERIAL_BT / "bind").write_text(device.name)
     bluetooth["reset_at"] = now
     bluetooth["resets"] = bluetooth.get("resets", 0) + 1
-    log(f"onboard Bluetooth stuck ({stuck}) - driver bound again")
+    bluetooth["failed_resets"] = failed + 1  # until the next look finds an adapter
+    log(f"onboard Bluetooth stuck ({stuck}) - driver bound again after {off}s")
     event("bluetooth.reset", details=stuck[:200])
     return True
 
