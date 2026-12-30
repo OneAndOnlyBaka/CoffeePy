@@ -54,6 +54,8 @@
   setInterval(() => {
     if (Date.now() < pausedUntil) return;
     const panel = document.getElementById("panel");
-    if (panel) panel.dispatchEvent(new Event("kiosk-poll"));
+    // Not while a tap waits for its screen (panel_stable_swap.js): the poll's answer would be dropped anyway.
+    const tapUntil = panel ? Number(panel.dataset.tapPending || 0) : 0;
+    if (panel && Date.now() >= tapUntil) panel.dispatchEvent(new Event("kiosk-poll"));
   }, 500);
 })();

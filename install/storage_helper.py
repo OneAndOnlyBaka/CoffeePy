@@ -9,10 +9,12 @@ through files in data/storage/, which both see:
                      them is this device's backup stick, free space, the last request
   requests/*.json    written by the dashboard: format a disk as this device's stick,
                      adopt another device's stick, eject, apply restored settings, switch
-                     SSH on or off - processed here, then deleted
+                     SSH or Bluetooth on or off, restart - processed here, then deleted
   device-id          this device's identity, created here once; the stick carries it
   stick.json         the one stick this device backs up to - set when a stick is set up
                      (formatted or adopted); setting up another one forgets the old one
+  bluetooth.json     whether the coffee machine needs the host's Bluetooth, and from which
+                     radio - read by the installer too, which would switch it off again
 
 A backup stick is an ext4 file system labelled COFFEEBAK with .coffeepy-backup.json at its
 root naming the device it belongs to and its own stick id. Only the stick in stick.json is
@@ -27,9 +29,12 @@ here later shows up in them without a restart (docker-compose.yml).
 
 Python's standard library only: it runs on the plain Raspberry Pi OS python3.
 """
+import fcntl
 import json
 import os
+import re
 import socket
+import struct
 import subprocess
 import sys
 import time
@@ -57,6 +62,39 @@ ejected = set()
 SSH_UNITS = ("ssh.service", "ssh.socket")
 SSH_SECONDS = 30  # how often the SSH state is asked for: every cycle would be a systemctl every 2s
 ssh = {}
+
+# Bluetooth, for the coffee machine bridge (coffee-machine/): off on a CoffeePy device until the
+# dashboard asks for it. The Pi's own radio is also switched off in the firmware (install.sh,
+# dtoverlay=disable-bt) - using it means taking that line out and a restart; a USB stick works
+# without either.
+BT_UNIT = "bluetooth.service"
+BT_FILE = STORAGE_DIR / "bluetooth.json"
+BT_OVERLAY = "dtoverlay=disable-bt"
+BOOT_CONFIG = Path(os.environ.get("COFFEEPY_BOOT_CONFIG", "/boot/firmware/config.txt"))
+SYS_BLUETOOTH = Path(os.environ.get("COFFEEPY_SYS_BLUETOOTH", "/sys/class/bluetooth"))
+bluetooth = {}
+# The Pi 3's own radio - one chip with the WiFi, which runs the access point - stuck on 2026-11-23, twice in an
+# afternoon: commands to it timing out, once caught scanning. Nothing in BlueZ or the bridge's container got it
+# back; binding its UART driver again did (the firmware is loaded afresh). The kernel says when it is stuck.
+SYS_SERIAL_BT = Path(os.environ.get("COFFEEPY_SYS_SERIAL_BT", "/sys/bus/serial/drivers/hci_uart_bcm"))
+# A reset that fails says so too: "BCM: Reading local name failed (-110)" on 2026-11-29, after which there was no
+# adapter - and nothing more in the kernel log - for 4h20m, until someone restarted the Pi.
+BT_STUCK = re.compile(r"hci\d+: (.*tx timeout|.*failed:? \(?-110\)?|Unable to disable scanning)")
+# At most one reset in this time: a chip that stays stuck isn't reset every cycle. Not more: on 2026-12-26 the
+# chip came back from every reset and stuck again 4-18 minutes later (undervoltage) - with ten minutes between
+# resets the machine was gone most of the time.
+BT_RESET_SECONDS = 120
+BT_MISSING_SECONDS = 120  # the radio wanted, its UART bound, and no adapter this long: stuck as well
+# How long the chip stays unbound - longer with every reset in a row that didn't bring an adapter back: on
+# 2026-12-26 six resets with 3 s failed in a row (undervoltage), one by hand with 20 s brought it back at once.
+# Not longer: the helper's loop waits meanwhile, and with it the stick's requests.
+BT_OFF_SECONDS = (3, 20, 30)
+# An adapter without an address counts as none: on 2026-12-22 the firmware load at boot timed out ("command
+# 0x0c14 tx timeout") and left hci0 there - down, address 00:00:00:00:00:00 - for as long as nobody bound it again.
+# Down alone is no sign: BlueZ powers an adapter down when nothing wants it. The address is asked with
+# HCIGETDEVINFO (_IOR('H', 211, int)) - sysfs doesn't carry it; in struct hci_dev_info it sits after the
+# 2-byte id and the 8-byte name, and the struct is 92 bytes long.
+HCIGETDEVINFO = 0x800448D3
 
 
 def log(message):
@@ -328,6 +366,168 @@ def handle_ssh(request):
     ssh.update(ssh_state(), error=error)
 
 
+def bluetooth_wanted():
+    try:
+        wanted = json.loads(BT_FILE.read_text())
+    except (OSError, ValueError):
+        return {"enabled": False, "onboard": False}
+    return {"enabled": bool(wanted.get("enabled")), "onboard": bool(wanted.get("onboard"))}
+
+
+def overlay_set():
+    try:
+        return BT_OVERLAY in BOOT_CONFIG.read_text().splitlines()
+    except OSError:
+        return False
+
+
+def set_overlay(present):
+    """The firmware line that switches the Pi's own radio off - in, or out. Takes effect at the next
+    boot; a missing config.txt (not a Pi) is left alone."""
+    try:
+        lines = BOOT_CONFIG.read_text().splitlines()
+    except OSError:
+        return False
+    if (BT_OVERLAY in lines) == present:
+        return False
+    lines = lines + [BT_OVERLAY] if present else [line for line in lines if line != BT_OVERLAY]
+    tmp = BOOT_CONFIG.with_name(BOOT_CONFIG.name + ".coffeepy-tmp")
+    tmp.write_text("\n".join(lines) + "\n")
+    os.replace(tmp, BOOT_CONFIG)
+    return True
+
+
+def boot_time():
+    """When this boot began, as a Unix time - where the first look into the kernel log starts."""
+    try:
+        with open("/proc/stat") as stat:
+            return next(float(line.split()[1]) for line in stat if line.startswith("btime "))
+    except (OSError, StopIteration, ValueError, IndexError):
+        return time.time()
+
+
+def adapter_address(name):
+    """The address the kernel has for an adapter ("hci0"), or None when it can't be asked."""
+    try:
+        index = int(name.removeprefix("hci"))
+        # The kernel's numbers where a Python was built without them (31 and 1, include/net/bluetooth).
+        family, protocol = getattr(socket, "AF_BLUETOOTH", 31), getattr(socket, "BTPROTO_HCI", 1)
+        with socket.socket(family, socket.SOCK_RAW, protocol) as hci:
+            info = fcntl.ioctl(hci, HCIGETDEVINFO, struct.pack("<H", index) + bytes(90))
+    except (AttributeError, OSError, ValueError):
+        return None
+    return info[10:16]
+
+
+def usable_adapters():
+    """The adapters that came up: "hci0:64" is a connection, not an adapter; one the kernel has no address for
+    never finished starting. One that can't be asked counts as usable - better no reset than one too many."""
+    if not SYS_BLUETOOTH.is_dir():
+        return []
+    return [path for path in SYS_BLUETOOTH.iterdir() if ":" not in path.name and adapter_address(path.name) != bytes(6)]
+
+
+def kernel_log(since):
+    """The kernel's messages since a Unix time, one per line."""
+    result = subprocess.run(("journalctl", "-k", "-o", "cat", "--no-pager", "--since", f"@{int(since)}"),
+                            capture_output=True, text=True)
+    return result.stdout if result.returncode == 0 else ""
+
+
+def watch_onboard_bluetooth(now=None):
+    """The Pi's own Bluetooth stuck - BT_STUCK in the kernel log since the last look, or no adapter for
+    BT_MISSING_SECONDS - : its driver bound again, then again every BT_RESET_SECONDS while it stays stuck."""
+    now = now or time.time()
+    wanted = bluetooth_wanted()
+    if not (wanted["enabled"] and wanted["onboard"]):
+        bluetooth.pop("missing_since", None)
+        bluetooth["watched"] = now
+        return False
+    devices = sorted(SYS_SERIAL_BT.glob("serial*"))
+    adapters = usable_adapters()
+    if adapters or not devices or overlay_set():  # an adapter, or none to be had before the restart
+        bluetooth.pop("missing_since", None)
+        bluetooth.pop("failed_resets", None)
+    else:
+        bluetooth.setdefault("missing_since", now)
+    if now - bluetooth.get("reset_at", 0) < BT_RESET_SECONDS:
+        # "watched" stays where it was: what the kernel says meanwhile - a reset that failed - is read after it.
+        return False
+    # The first look reads the whole boot - while there is no usable adapter: a chip that failed while the system
+    # started (2026-12-22, before this helper ran) says so only then. One that works by now had its trouble
+    # fixed meanwhile: the helper's own restart read it once more and reset a working radio.
+    since = bluetooth.get("watched") or (now if adapters else boot_time())
+    bluetooth["watched"] = now
+    stuck = next((line.strip() for line in kernel_log(since).splitlines() if BT_STUCK.search(line)), None)
+    if stuck is None and now - bluetooth.get("missing_since", now) >= BT_MISSING_SECONDS:
+        stuck = f"no adapter for {int(now - bluetooth['missing_since'])}s"
+    if not (stuck and devices):
+        return False
+    failed = bluetooth.get("failed_resets", 0)  # the ones before this, which left no usable adapter
+    off = BT_OFF_SECONDS[min(failed, len(BT_OFF_SECONDS) - 1)]
+    for device in devices:
+        (SYS_SERIAL_BT / "unbind").write_text(device.name)
+        time.sleep(off)
+        (SYS_SERIAL_BT / "bind").write_text(device.name)
+    bluetooth["reset_at"] = now
+    bluetooth["resets"] = bluetooth.get("resets", 0) + 1
+    bluetooth["failed_resets"] = failed + 1  # until the next look finds an adapter
+    log(f"onboard Bluetooth stuck ({stuck}) - driver bound again after {off}s")
+    event("bluetooth.reset", details=stuck[:200])
+    return True
+
+
+def bluetooth_state():
+    wanted = bluetooth_wanted()
+    result = subprocess.run(("systemctl", "is-active", BT_UNIT), capture_output=True, text=True)
+    adapters = sorted(p.name for p in SYS_BLUETOOTH.iterdir()) if SYS_BLUETOOTH.is_dir() else []
+    return {
+        **wanted,
+        "active": result.stdout.strip() == "active",
+        "adapters": adapters,
+        # The Pi's radio asked for, the firmware line gone, and still no adapter: the restart is due.
+        "restart_needed": wanted["enabled"] and wanted["onboard"] and not overlay_set() and not adapters,
+        "resets": bluetooth.get("resets", 0),
+        "checked": time.time(),
+    }
+
+
+def do_bluetooth(request):
+    enabled, onboard = bool(request.get("enabled")), bool(request.get("onboard"))
+    write_json(BT_FILE, {"enabled": enabled, "onboard": onboard and enabled})
+    set_overlay(not (enabled and onboard))
+    if enabled:
+        run("systemctl", "enable", "--now", BT_UNIT)
+        # A radio nobody used comes up soft-blocked on Raspberry Pi OS; rfkill keeps the state.
+        subprocess.run(("rfkill", "unblock", "bluetooth"), capture_output=True)
+        return "on"
+    run("systemctl", "disable", "--now", BT_UNIT)
+    return "off"
+
+
+def handle_bluetooth(request):
+    """Like handle_ssh: its outcome goes into status.json's "bluetooth"."""
+    action = "bluetooth.enable" if request.get("enabled") else "bluetooth.disable"
+    actor = request.get("requested_by", "system")
+    try:
+        details = do_bluetooth(request)
+        error = ""
+        event(action, actor=actor, details="onboard" if request.get("onboard") and request.get("enabled") else "")
+    except Exception as exc:  # noqa: BLE001 - reported to the dashboard
+        log(f"request {action} failed: {exc}")
+        error, details = str(exc), ""
+        event(action, actor=actor, details=error, outcome="failure")
+    bluetooth.clear()
+    bluetooth.update(bluetooth_state(), error=error)
+    return details
+
+
+def handle_reboot(request):
+    """A restart from the dashboard - what the Pi's own Bluetooth needs to come up."""
+    event("system.reboot", actor=request.get("requested_by", "system"))
+    run("systemctl", "reboot")
+
+
 # --- requests from the dashboard ----------------------------------------------------------
 
 def find_disk(disks, path, serial):
@@ -432,6 +632,12 @@ def handle_requests(disks, mount_table, our_id, last):
         if action == "ssh":
             handle_ssh(request)
             continue
+        if action == "bluetooth":
+            handle_bluetooth(request)
+            continue
+        if action == "reboot":
+            handle_reboot(request)
+            continue
         result = {"id": request.get("id", path.stem), "action": action, "state": "running", "started": now_iso()}
         last.clear()
         last.update(result)
@@ -476,6 +682,7 @@ def write_status(disks, mount_table, our_id, last):
         "available": [d for d in disks if d["path"] not in in_use],
         "request": dict(last),
         "ssh": dict(ssh),
+        "bluetooth": dict(bluetooth),
     })
 
 
@@ -491,6 +698,9 @@ def cycle(last):
     mount_table = mounts()
     if time.time() - ssh.get("checked", 0) >= SSH_SECONDS:
         ssh.update(ssh_state())
+    if time.time() - bluetooth.get("checked", 0) >= SSH_SECONDS:
+        watch_onboard_bluetooth()
+        bluetooth.update(bluetooth_state())
     handle_requests(disks, mount_table, our_id, last)
     if last.get("state") == "done":
         devices = lsblk()

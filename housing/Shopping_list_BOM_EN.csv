@@ -1,0 +1,31 @@
+﻿Type;Item;Part;Qty;Material;Use
+Printed part;A;Enclosure lower part (Gehaeuse_Unterteil.stl);1;ABS white + ABS 2nd colour (e.g. black) for logo and NFC badge;Plate 1, two colours in one print (inlay Inlay_Logo_Badge.stl = filament 2), visible face on the bed
+Printed part;B;LCD bottom plate (LCD_H.stl);1;ABS white;Plate 3
+Printed part;C;Card bottom plate (Card_H.stl);1;ABS white;Plate 3
+Printed part;D;Keystone blanking plug (Keystone_Blindstopfen.stl);2;ABS white;optional, plate 3, one per unused keystone slot
+Printed part;E;Mug rim (Becherrand.stl);1;ABS white;Plate 2, plugged on and glued at the very end
+Printed part;F;Locating pin Ø 2.8 x 8 (Passstift.stl);6;ABS white;Plate 3 (8 pieces, 2 spare), mug rim
+Standard part;1;Countersunk screw M3 x 8, DIN 965 / ISO 7046, Phillips, zinc-plated steel;8;;bottom plates
+Standard part;2;Heat-set threaded insert M3, L 5.7 mm, d1 4.6 mm, brass;8;;screw bosses (hole Ø 4.0)
+Standard part;3;Heat-set threaded insert M3 short, L 4.0 mm, d1 4.6 mm, brass;4;;display corners (hole Ø 4.0)
+Standard part;4;Pan head screw M3 x 6, ISO 7045, Phillips, zinc-plated steel;4;;display
+Standard part;5;Washer M3, ISO 7089 (7 x 0.5 mm), zinc-plated steel;4;;display
+Standard part;6;Heat-set threaded insert M2.5, L 5.7 mm, d1 4.6 mm, brass;8;;4 NFC board + 4 Raspberry Pi (hole Ø 4.0)
+Standard part;7;Pan head screw M2.5 x 6, ISO 7045, nylon (PA 6.6);8;;4 NFC board + 4 Raspberry Pi
+Standard part;8;Washer M2.5, ISO 7089 (6 x 0.5 mm), nylon;4;;NFC board
+Electronics;;Raspberry Pi 3;1;;
+Electronics;;7-inch HDMI display (C) with 4 mounting tabs, hole pattern 157 x 114.9 mm;1;;
+Electronics;;ACR122U NFC reader (board taken out of its housing) with original cable;1;;coil the spare length in the card box
+Electronics;;RTC module DS3231 for Raspberry Pi with CR1220 coin cell;1;;GPIO pins 1-9
+Electronics;;USB-C panel socket, 2-pin, snap hooks (collar 15.8 x 9.3 mm), with 5.1 kOhm CC resistors;1;;
+Electronics;;Dupont female socket + wire red/black;2;;GPIO pin 4 (5 V) / pin 6 (GND)
+Electronics;;HDMI flat ribbon kit: 2 angle adapters HDMI-A 90° + flat ribbon cable approx. 30 cm;1;;Pi -> display, laid flat on the floor
+Electronics;;Micro-USB angled cable 90° to USB-A, approx. 15-20 cm;1;;display touch -> front USB port of the Pi
+Electronics;;USB-C power supply 5 V, at least 2.5 A;1;;
+Electronics;;Keystone module RJ45 Cat 6 coupler, shielded, e.g. Digitus DN-93613-1 (in the model/pictures, right slot);0-1;;optional, replaces a blanking plug, right slot only
+Electronics;;Keystone module USB 2.0 with 16 cm cable and USB-A plug, e.g. Digitus DN-93402 (in the model/pictures, left slot);0-1;;optional, replaces a blanking plug, plug goes straight into the Pi
+Electronics;;Slim patch cable Cat 6, 0.2-0.25 m, max. Ø 4 mm, straight plugs;0-1;;only with the RJ45 coupler: Pi Ethernet to coupler
+Small items;;Narrow cable ties;3;;1 for the NFC cable coil, optionally 2 for the eyelets in the LCD bottom plate
+Tool;;Soldering iron with heat-set insert tip for M3/M2.5 (approx. 220–240 °C for ABS);1;;threaded inserts
+Small items;;ABS cement or superglue;1;;mug rim and locating pins
+Tool;;Twist drill 3.0 mm + cordless drill;1;;only if needed: re-drill the pin holes

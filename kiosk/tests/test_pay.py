@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.test import Client, TestCase
 from django.urls import reverse
 
+from coffee import privacy
 from coffee.models import CoffeeSort, Member, NfcScan, Order, Payment, PaymentMethod
 
 
@@ -10,7 +11,7 @@ class KioskPayTestCase(TestCase):
     def setUp(self):
         self.client = Client()
         CoffeeSort.objects.create(name="espresso", price=Decimal("0.30"), machine_strokes=1)
-        self.alice = Member.objects.create(uid=42, nickname="Alice X.")
+        self.alice = Member.objects.create(privacy_version=privacy.VERSION, uid=42, nickname="Alice X.")
         self.client.get(reverse("kiosk:index"))
         self.client.get(reverse("kiosk:nav", args=["info"]))
         NfcScan.objects.create(uid="2A", event=NfcScan.EVENT_INSERTED)  # uid_as_int() -> 42
@@ -20,6 +21,15 @@ class KioskPayTestCase(TestCase):
         self.client.post(reverse("kiosk:pay"), {"amount": "5.00"})
         payment = Payment.objects.get(member=self.alice)
         self.assertEqual(payment.method_name, "Cash")
+
+    def test_pay_says_what_was_paid(self):
+        response = self.client.post(reverse("kiosk:pay"), {"amount": "5.00"})
+        self.assertContains(response, "Paid 5.00€ (Cash) - thank you!")
+        self.assertEqual(response.content, self.client.get(reverse("kiosk:panel")).content)  # until the next tap
+
+    def test_pay_without_an_amount_says_so(self):
+        self.assertContains(self.client.post(reverse("kiosk:pay"), {"amount": "0"}), "Enter an amount above 0.")
+        self.assertFalse(Payment.objects.exists())
 
     def test_pay_accepts_a_decimal_comma(self):
         self.client.post(reverse("kiosk:pay"), {"amount": "1,50"})
@@ -48,18 +58,17 @@ class KioskPayTestCase(TestCase):
         self.assertContains(response, "<h2>PayPal</h2>")
 
     def test_qr_row_omits_methods_with_no_link(self):
-        PaymentMethod.objects.create(name="WERO", link_template="")
+        PaymentMethod.objects.create(name="Invoice", link_template="")
         Order.objects.create(member=self.alice, value=Decimal("15.00"), machine_strokes=1)
         response = self.client.get(reverse("kiosk:panel"))
-        self.assertNotContains(response, "<h2>WERO</h2>")
+        self.assertNotContains(response, "<h2>Invoice</h2>")
         # still offered as a selectable method for the manual "paid via" record though
-        self.assertContains(response, "WERO")
+        self.assertContains(response, "Invoice")
 
-    def test_wero_preset_shows_instructions_instead_of_a_qr(self):
-        PaymentMethod.objects.create(
-            name="WERO", provider=PaymentMethod.PROVIDER_WERO, identifier="+49 151 12345678"
-        )
+    def test_girocode_is_a_qr_for_the_banking_app(self):
+        PaymentMethod.objects.create(name="Bank", provider=PaymentMethod.PROVIDER_GIROCODE, recipient="Kaffeekasse",
+                                     iban="DE02120300000000202051", purpose="Kaffee {member}")
         Order.objects.create(member=self.alice, value=Decimal("15.00"), machine_strokes=1)
         response = self.client.get(reverse("kiosk:panel"))
-        self.assertNotContains(response, "<h2>WERO</h2>")
-        self.assertContains(response, "Send 15.00€ via WERO to +49 151 12345678")
+        self.assertContains(response, "<h2>Bank</h2>")
+        self.assertEqual(response.content, self.client.get(reverse("kiosk:panel")).content)

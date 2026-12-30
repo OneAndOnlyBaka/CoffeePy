@@ -16,10 +16,16 @@
     document.querySelectorAll("[data-kiosk-clock]").forEach((el) => {
       // Built once per clock, then only its text changes: replacing the span every second tore
       // its layout down - the teardown Chromium's renderer crashes in (keyboard_page.js).
-      if (!el.firstChild) el.append(document.createTextNode(""), document.createElement("span"));
-      el.lastChild.className = "date";
+      if (!el.firstChild) {
+        el.append(document.createTextNode(""), document.createElement("span"));
+        el.lastChild.className = "date";
+      } else if (getComputedStyle(el).visibility === "hidden") {
+        // The wait screen's other language (panel.html): its clock is caught up when it is shown, below.
+        return;
+      }
       el.firstChild.nodeValue = `${time} `;
-      el.lastChild.textContent = date;
+      // Only when it changes: writing the same date again is a new text node, laid out anew every second.
+      if (el.lastChild.textContent !== date) el.lastChild.textContent = date;
     });
   }
 
@@ -29,4 +35,8 @@
   document.body.addEventListener("htmx:afterSwap", (evt) => {
     if (evt.target.id === "panel") render();
   });
+  // The language button shows the wait screen's other copy by moving data-lang (language.js): before
+  // that copy is painted, its clock is the current one.
+  const frame = document.querySelector(".kiosk-frame");
+  if (frame) new MutationObserver(render).observe(frame, { attributes: true, attributeFilter: ["data-lang"] });
 })();

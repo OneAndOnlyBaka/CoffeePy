@@ -1,0 +1,31 @@
+﻿Art;Pos.;Teil;Anzahl;Material;Verwendung
+Druckteil;A;Gehäuse-Unterteil (Gehaeuse_Unterteil.stl);1;ABS weiß + ABS 2. Farbe (z. B. schwarz) für Logo und NFC-Badge;Platte 1, zweifarbig in einem Druck (Einlage Inlay_Logo_Badge.stl = Filament 2), Sichtseite aufs Bett
+Druckteil;B;LCD-Boden (LCD_H.stl);1;ABS weiß;Platte 3
+Druckteil;C;Kartenboden (Card_H.stl);1;ABS weiß;Platte 3
+Druckteil;D;Keystone-Blindstopfen (Keystone_Blindstopfen.stl);2;ABS weiß;optional, Platte 3, je ungenutztem Keystone-Platz einer
+Druckteil;E;Becherrand (Becherrand.stl);1;ABS weiß;Platte 2, wird zum Schluss aufgesteckt und verklebt
+Druckteil;F;Passstift Ø 2,8 x 8 (Passstift.stl);6;ABS weiß;Platte 3 (8 Stück, 2 Reserve), Becherrand
+Normteil;1;Senkschraube M3 x 8, DIN 965 / ISO 7046, Kreuzschlitz, Stahl verzinkt;8;;Böden
+Normteil;2;Gewindeeinsatz zum Einschmelzen M3, L 5,7 mm, d1 4,6 mm, Messing;8;;Bodendome (Bohrung Ø 4,0)
+Normteil;3;Gewindeeinsatz zum Einschmelzen M3 Short, L 4,0 mm, d1 4,6 mm, Messing;4;;Display-Ecken (Bohrung Ø 4,0)
+Normteil;4;Linsenkopfschraube M3 x 6, ISO 7045, Kreuzschlitz, Stahl verzinkt;4;;Display
+Normteil;5;Unterlegscheibe M3, ISO 7089 (7 x 0,5 mm), Stahl verzinkt;4;;Display
+Normteil;6;Gewindeeinsatz zum Einschmelzen M2,5, L 5,7 mm, d1 4,6 mm, Messing;8;;4 NFC-Platine + 4 Raspberry Pi (Bohrung Ø 4,0)
+Normteil;7;Linsenkopfschraube M2,5 x 6, ISO 7045, Nylon (PA 6.6);8;;4 NFC-Platine + 4 Raspberry Pi
+Normteil;8;Unterlegscheibe M2,5, ISO 7089 (6 x 0,5 mm), Nylon;4;;NFC-Platine
+Elektronik;;Raspberry Pi 3;1;;
+Elektronik;;7-Zoll-HDMI-Display (C) mit 4 Montagelaschen, Lochbild 157 x 114,9 mm;1;;
+Elektronik;;ACR122U NFC-Leser (Platine aus Originalgehäuse) mit Originalkabel;1;;Überlänge in der Kartenbox aufwickeln
+Elektronik;;RTC-Modul DS3231 für Raspberry Pi mit Knopfzelle CR1220;1;;GPIO Pin 1-9
+Elektronik;;USB-C-Einbaubuchse 2-polig mit Rastnasen (Kragen 15,8 x 9,3 mm), mit 5,1-kOhm-CC-Widerständen;1;;
+Elektronik;;Dupont-Buchse weiblich + Litze rot/schwarz;2;;GPIO Pin 4 (5 V) / Pin 6 (GND)
+Elektronik;;HDMI-Flachband-Set: 2 Winkeladapter HDMI-A 90° + Flachbandkabel ca. 30 cm;1;;Pi -> Display, flach am Boden
+Elektronik;;Micro-USB-Winkelkabel 90° auf USB-A, ca. 15-20 cm;1;;Touch Display -> vorderer USB-Port Pi
+Elektronik;;Netzteil USB-C 5 V, mind. 2,5 A;1;;
+Elektronik;;Keystone-Modul RJ45 Cat 6 Kupplung geschirmt, z. B. Digitus DN-93613-1 (im Modell/Bild, rechter Platz);0-1;;optional, statt Blindstopfen, nur im rechten Platz
+Elektronik;;Keystone-Modul USB 2.0 mit 16-cm-Kabel und USB-A-Stecker, z. B. Digitus DN-93402 (im Modell/Bild, linker Platz);0-1;;optional, statt Blindstopfen, Stecker direkt in den Pi
+Elektronik;;Slim-Patchkabel Cat 6, 0,2-0,25 m, Ø max. 4 mm, gerade Stecker;0-1;;nur mit RJ45-Kupplung: Pi-Ethernet zur Kupplung
+Kleinkram;;Kabelbinder schmal;3;;1 NFC-Kabelspule, optional 2 für die Ösen im LCD-Boden
+Werkzeug;;Lötkolben mit Einschmelzspitze für M3/M2,5 (ca. 220–240 °C für ABS);1;;Gewindeeinsätze
+Kleinkram;;ABS-Kleber oder Sekundenkleber;1;;Becherrand und Passstifte
+Werkzeug;;Spiralbohrer 3,0 mm + Akkuschrauber;1;;nur bei Bedarf: Stiftlöcher nachbohren

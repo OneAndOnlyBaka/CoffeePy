@@ -16,6 +16,13 @@ fi
 # else in this container runs pcscd, so whatever is there now is stale.
 rm -f /run/pcscd/pcscd.pid /run/pcscd/pcscd.comm
 
+# A clean slate for the reader too, before pcscd opens it: bridge.py ends the container when the
+# reader is stuck, and only a reset of its USB port gets a stuck one back (usb_reset.py).
+RESET_STATUS=0
+python3 /app/usb_reset.py || RESET_STATUS=$?
+# The reader has a new device node now, which only a container started from here on gets.
+[ "$RESET_STATUS" -ne 3 ] || exit 3
+
 PCSCD_LOG_FIFO="$(mktemp -u)"
 mkfifo "$PCSCD_LOG_FIFO"
 RESTART_MARKER="$(mktemp -u)"

@@ -17,32 +17,52 @@ from coffee.models import (
     AltUidCapture,
     AuditLogEntry,
     CoffeeSort,
+    InventoryItem,
+    MachineCounter,
+    MachineDispense,
+    MachineIncident,
+    MachineMaintenance,
+    MachineTurn,
     Member,
     MemberCard,
     MemberDevice,
     MemberLinkToken,
+    MemberSlot,
     NfcScan,
     Order,
     Payment,
     PaymentMethod,
+    Purchase,
+    StockCount,
 )
 
 # Children before parents. The member-owned rows (cards, devices, tokens, captures) would
 # cascade with Member anyway; deleting them explicitly just keeps the order obvious.
 IMPORT_SCOPE = [
+    # The coffee machine's brews and incidents: whose and which order they were goes with the members.
+    MachineTurn,
+    MachineIncident,
+    MachineDispense,
+    Purchase,
+    StockCount,
     Order,
     Payment,
     AltUidCapture,
     MemberLinkToken,
     MemberDevice,
+    MemberSlot,
     MemberCard,
     Member,
     CoffeeSort,
 ]
 
 # Not NfcReaderStatus: it is the device's state, not data - deleted, the kiosk says "card reader
-# not available" with a working reader until the bridge reports a change.
-FULL_SCOPE = IMPORT_SCOPE + [NfcScan, PaymentMethod, AuditLogEntry]
+# not available" with a working reader until the bridge reports a change. The same for the coffee
+# machine's MachineStatus, its products (their links to sorts go with the sorts) and its supplies;
+# its counter readings are history, and go.
+# Purchases and stock counts go with the members and payments an import replaces - without them the
+# stock would count purchases nobody made; the item list is the admin's and stays.
+FULL_SCOPE = IMPORT_SCOPE + [InventoryItem, MachineCounter, MachineMaintenance, NfcScan, PaymentMethod, AuditLogEntry]
 
 
 def purge(scope) -> dict:

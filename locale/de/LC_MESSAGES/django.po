@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: CoffeePy\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-31 23:28+0100\n"
+"POT-Creation-Date: 2026-12-11 19:37+0100\n"
 "PO-Revision-Date: 2026-10-25 17:56+0100\n"
 "Last-Translator: CoffeePy\n"
 "Language-Team: German\n"
@@ -43,18 +43,175 @@ msgstr ""
 "Dieses Backup stammt aus einer neueren CoffeePy-Version – aktualisiere "
 "zuerst dieses Gerät und stelle es dann wieder her."
 
+msgid "Fill the water tank"
+msgstr "Wassertank füllen"
+
+msgid "Empty the grounds container"
+msgstr "Trester leeren"
+
+msgid "Empty the drip tray"
+msgstr "Schale leeren"
+
+msgid "Put the drip tray in"
+msgstr "Schale einsetzen"
+
+msgid "Put the grounds container in"
+msgstr "Tresterbehälter einsetzen"
+
+msgid "Fill in coffee beans"
+msgstr "Bohnen nachfüllen"
+
+msgid "Fill the system"
+msgstr "System füllen"
+
+msgid "Heating up"
+msgstr "Heizt auf"
+
+msgid "Please wait"
+msgstr "Bitte warten"
+
+msgid "Close the cover"
+msgstr "Deckel schließen"
+
+msgid "Water tank removed"
+msgstr "Wassertank entnommen"
+
+msgid "Milk system"
+msgstr "Milchsystem"
+
+msgid "Machine error"
+msgstr "Fehler an der Maschine"
+
+msgid "In programming mode"
+msgstr "Im Programmiermodus"
+
+msgid "Switching off"
+msgstr "Schaltet aus"
+
+msgid "Change the filter"
+msgstr "Filter wechseln"
+
+msgid "Descale"
+msgstr "Entkalken"
+
+msgid "Clean"
+msgstr "Reinigen"
+
+msgid "Rinse the milk system"
+msgstr "Milchsystem spülen"
+
+msgid "Clean the milk system"
+msgstr "Milchsystem reinigen"
+
+msgid "Keys locked"
+msgstr "Tasten gesperrt"
+
+msgid "Cleaning"
+msgstr "Reinigung"
+
+msgctxt "water filter"
+msgid "Filter"
+msgstr "Filter"
+
+msgid "Descaling"
+msgstr "Entkalkung"
+
+msgid "Milk system rinses"
+msgstr "Milchsystem-Spülungen"
+
+msgid "Coffee rinses"
+msgstr "Kaffee-Spülungen"
+
+msgid "Milk system cleanings"
+msgstr "Milchsystem-Reinigungen"
+
+msgid "Hot water"
+msgstr "Heißes Wasser"
+
+msgid "Milk foam"
+msgstr "Milchschaum"
+
+msgid "Coffee"
+msgstr "Kaffee"
+
+msgid "2 coffees"
+msgstr "2 Kaffee"
+
+msgid "Milk coffee"
+msgstr "Milchkaffee"
+
+msgid "Hot water for green tea"
+msgstr "Heißes Wasser für grünen Tee"
+
+msgid "Water"
+msgstr "Wasser"
+
+msgid "Grounds container"
+msgstr "Tresterbehälter"
+
+msgid "Beans"
+msgstr "Bohnen"
+
 msgid "Cash"
 msgstr "Bar"
+
+msgctxt "payment method"
+msgid "Purchase"
+msgstr "Einkauf"
 
 msgid "PayPal (Friends & Family / paypal.me)"
 msgstr "PayPal (Freunde & Familie / paypal.me)"
 
+msgid "GiroCode (bank transfer by QR code)"
+msgstr "GiroCode (Überweisung per QR-Code)"
+
 msgid "Custom link"
 msgstr "Eigener Link"
 
-#, python-format
-msgid "Send %(amount)s€ via WERO to %(identifier)s"
-msgstr "Sende %(amount)s€ per WERO an %(identifier)s"
+msgid "Recipient"
+msgstr "Empfänger"
+
+msgid "Amount"
+msgstr "Betrag"
+
+msgid "Purpose"
+msgstr "Verwendungszweck"
+
+msgid "Kiosk"
+msgstr "Kiosk"
+
+msgid "Phone"
+msgstr "Handy"
+
+msgid "Free at the kiosk"
+msgstr "Frei am Kiosk"
+
+msgid "Home Assistant"
+msgstr "Home Assistant"
+
+msgid "At the machine"
+msgstr "An der Maschine"
+
+msgid "asked for"
+msgstr "angefordert"
+
+msgid "running"
+msgstr "läuft"
+
+msgid "done"
+msgstr "fertig"
+
+msgid "failed"
+msgstr "fehlgeschlagen"
+
+msgid "Grounds"
+msgstr "Trester"
+
+msgid "open"
+msgstr "offen"
+
+msgid "ran off"
+msgstr "weggelaufen"
 
 msgid "Please enter your name."
 msgstr "Bitte gib deinen Namen ein."
@@ -81,6 +238,29 @@ msgstr ""
 "Den Namen trägt schon jemand – nimm einen Buchstaben deines Nachnamens dazu, "
 "z. B. „Anna Be.“"
 
+msgid "the ranking (who drinks the most)"
+msgstr "die Rangliste (wer am meisten trinkt)"
+
+msgid "the pillory (who owes money)"
+msgstr "der Pranger (wer Geld schuldet)"
+
+msgid "\"Ran off\" (who left the machine for the next one)"
+msgstr "„Weggelaufen“ (wer die Maschine dem Nächsten überlassen hat)"
+
+#, python-format
+msgid "strength %(level)s"
+msgstr "Stärke %(level)s"
+
+#, python-format
+msgid "%(ml)s ml"
+msgstr "%(ml)s ml"
+
+msgid "extra hot"
+msgstr "extra heiß"
+
+msgid "less hot"
+msgstr "weniger heiß"
+
 msgid "Only admins may open that page."
 msgstr "Diese Seite dürfen nur Admins öffnen."
 
@@ -93,6 +273,9 @@ msgstr "Preis"
 msgid "Machine strokes"
 msgstr "Bezüge (Maschine)"
 
+msgid "Offered without the coffee machine (tea, a biscuit) - never obsolete"
+msgstr "Auch ohne Kaffeemaschine angeboten (Tee, ein Keks) - nie obsolet"
+
 msgid "Provider"
 msgstr "Anbieter"
 
@@ -102,6 +285,9 @@ msgstr "Kennung"
 msgid "Link template"
 msgstr "Link-Vorlage"
 
+msgid "BIC (optional)"
+msgstr "BIC (freiwillig)"
+
 msgid "Is active"
 msgstr "Aktiv"
 
@@ -109,26 +295,27 @@ msgctxt "position in a list"
 msgid "Order"
 msgstr "Reihenfolge"
 
+#, python-brace-format
 msgid ""
-"PayPal: your paypal.me username (e.g. \"coffeefund\"). PayPal Pool: the "
-"pool's URL, or just the ID at the end of it. WERO: the phone number "
-"registered with WERO - WERO has no public link format, so this is shown as a "
-"plain instruction instead of a QR link."
+"Optional \"{amount}\" placeholder for what is owed (e.g. https://example.com/"
+"pay/{amount}EUR); leave the placeholder out for a static link, or the whole "
+"field blank for no link at all."
 msgstr ""
-"PayPal: dein paypal.me-Benutzername (z. B. \"kaffeekasse\"). PayPal Pool: "
-"die URL des Pools oder nur die ID an ihrem Ende. WERO: die bei WERO "
-"registrierte Telefonnummer - WERO hat kein öffentliches Linkformat, deshalb "
-"wird das als einfache Anleitung statt als QR-Link angezeigt."
+"Optionaler Platzhalter \"{amount}\" für den offenen Betrag (z. B. https://"
+"example.com/pay/{amount}EUR); ohne Platzhalter ist es ein fester Link, ein "
+"leeres Feld bedeutet gar keinen Link."
+
+msgid "The account holder's name, as the bank knows it."
+msgstr "Der Name des Kontoinhabers, wie ihn die Bank kennt."
 
 #, python-brace-format
 msgid ""
-"Custom provider only. Optional \"{amount}\" placeholder for what is owed "
-"(e.g. https://example.com/pay/{amount}EUR); leave the placeholder out for a "
-"static link, or the whole field blank for no link at all."
+"What the transfer says, e.g. \"Coffee {member}\" - {member} becomes the name "
+"of whoever pays, so you can tell the transfers apart."
 msgstr ""
-"Nur für eigene Anbieter. Optionaler Platzhalter \"{amount}\" für den offenen "
-"Betrag (z. B. https://example.com/pay/{amount}EUR); ohne Platzhalter ist es "
-"ein fester Link, ein leeres Feld bedeutet gar keinen Link."
+"Was in der Überweisung steht, z. B. \"Kaffee {member}\" - {member} wird "
+"durch den Namen dessen ersetzt, der zahlt, so kannst du die Überweisungen "
+"auseinanderhalten."
 
 msgid ""
 "Display order among payment methods (lowest number first), e.g. in the "
@@ -141,11 +328,38 @@ msgstr ""
 "Kiosk und Handy. Methoden mit gleicher Zahl werden stattdessen alphabetisch "
 "sortiert. Bei 0 lassen, wenn die Reihenfolge egal ist."
 
+msgid "Your paypal.me username, e.g. \"coffeefund\"."
+msgstr "Dein paypal.me-Name, z. B. \"coffeefund\"."
+
+msgid "The pool's URL, or just the ID at the end of it."
+msgstr "Die URL des Pools, oder nur die ID an ihrem Ende."
+
+msgid "This name is reserved - choose another one."
+msgstr "Dieser Name ist reserviert - wähle einen anderen."
+
+msgid "This provider needs it."
+msgstr "Dieser Anbieter braucht das."
+
+msgid "This is not a valid IBAN - check it for a typo."
+msgstr "Das ist keine gültige IBAN - prüf sie auf Tippfehler."
+
+msgid "A BIC has 8 or 11 letters and digits."
+msgstr "Eine BIC hat 8 oder 11 Buchstaben und Ziffern."
+
+msgid "Too long to leave room for the member's name."
+msgstr "Zu lang - es muss noch Platz für den Namen des Mitglieds bleiben."
+
 msgid "Uid"
 msgstr "UID"
 
 msgid "Favourite coffee"
 msgstr "Lieblingskaffee"
+
+msgid "May take stock"
+msgstr "Darf Inventur machen"
+
+msgid "Corrects the stock at the kiosk and on the phone."
+msgstr "Korrigiert den Bestand am Kiosk und auf dem Handy."
 
 msgid "Admin - everything, including system and users"
 msgstr "Admin – alles, auch System und Benutzer"
@@ -322,6 +536,9 @@ msgstr "Kiosk nachts ausschalten"
 msgid "Off from"
 msgstr "Aus ab"
 
+msgid "Also switch it off while the coffee machine is off"
+msgstr "Auch ausschalten, solange die Kaffeemaschine aus ist"
+
 msgid "On again from"
 msgstr "Wieder an ab"
 
@@ -334,6 +551,16 @@ msgstr "Wochenende: aus ab"
 msgid "Weekend: on again from"
 msgstr "Wochenende: wieder an ab"
 
+msgid ""
+"Dark once the machine has been gone for five minutes - switched off by hand "
+"or by its own timer - and on again within about two minutes of switching it "
+"on. Taps in between are not booked, as at night."
+msgstr ""
+"Dunkel, sobald die Maschine fünf Minuten lang weg ist - von Hand "
+"ausgeschaltet oder von ihrem eigenen Timer - und wieder an, etwa zwei "
+"Minuten nachdem sie eingeschaltet wurde. Karten dazwischen werden nicht "
+"gebucht, wie nachts."
+
 msgid "Off and on at the same time would be no night at all."
 msgstr "Aus und an zur selben Zeit wäre gar keine Nacht."
 
@@ -342,6 +569,101 @@ msgstr "Rangliste am Kiosk (meiste Tassen, gesamt und in diesem Monat)"
 
 msgid "Pillory at the kiosk (who owes money)"
 msgstr "Pranger am Kiosk (wer Geld schuldet)"
+
+msgid ""
+"\"Ran off\" at the kiosk (who left water, grounds or beans for the next one, "
+"and who stepped in) - only with a coffee machine"
+msgstr ""
+"„Weggelaufen“ am Kiosk (wer Wasser, Trester oder Bohnen dem Nächsten "
+"überlassen hat, und wer eingesprungen ist) - nur mit Kaffeemaschine"
+
+msgid "Responsible for the data (name and how to reach them)"
+msgstr "Verantwortlich für die Daten (Name und wie man die Person erreicht)"
+
+msgid ""
+"Shown in the privacy notice at the kiosk and on the phone. Empty: \"the "
+"admin of this device\"."
+msgstr ""
+"Steht im Datenschutzhinweis am Kiosk und auf dem Handy. Leer: „den Admin "
+"dieses Geräts“."
+
+msgid "Inventory"
+msgstr "Inventar"
+
+msgid "Price adjustment in %"
+msgstr "Preisanpassung in %"
+
+msgid ""
+"Up or down from what a cup cost: plus for write-offs, cleaning agents and "
+"wear - what no purchase shows -, minus if someone else pays part of the "
+"coffee."
+msgstr ""
+"Rauf oder runter von dem, was eine Tasse gekostet hat: plus für "
+"Abschreibungen, Reinigungsmittel und Verschleiß - was kein Einkauf zeigt -, "
+"minus, wenn jemand anderes einen Teil des Kaffees bezahlt."
+
+msgid "Unit"
+msgstr "Einheit"
+
+msgid "Can be booked"
+msgstr "Buchbar"
+
+msgid "What the quantity counts, e.g. \"kg\", \"l\" or \"pack\"."
+msgstr "Worin die Menge gezählt wird, z. B. „kg“, „l“ oder „Pck.“."
+
+msgid "Paid by"
+msgstr "Bezahlt von"
+
+msgid "Item"
+msgstr "Artikel"
+
+msgid "Quantity"
+msgstr "Menge"
+
+msgid "Total price paid (€)"
+msgstr "Bezahlter Gesamtpreis (€)"
+
+msgid "The coffee box (nobody is credited)"
+msgstr "Der Kaffeekasse (niemand bekommt eine Gutschrift)"
+
+msgid "A member gets the price credited to their balance."
+msgstr "Ein Mitglied bekommt den Preis seinem Guthaben gutgeschrieben."
+
+msgid "Enter a quantity above 0."
+msgstr "Gib eine Menge über 0 ein."
+
+msgid "Enter a price above 0."
+msgstr "Gib einen Preis über 0 ein."
+
+msgid "Coffee machine"
+msgstr "Kaffeemaschine"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
+
+msgid "Lock the machine's own keys"
+msgstr "Tasten der Maschine sperren"
+
+msgid "Members may start the machine care"
+msgstr "Mitglieder dürfen die Maschinenpflege starten"
+
+msgid ""
+"Nothing can be brewed past the tally while CoffeePy is connected. If the "
+"connection is lost, the machine unlocks itself within a minute."
+msgstr ""
+"Solange CoffeePy verbunden ist, lässt sich nichts an der Strichliste vorbei "
+"beziehen. Geht die Verbindung verloren, entsperrt sich die Maschine "
+"innerhalb einer Minute von selbst."
+
+msgid ""
+"At the kiosk, with their card: for cleaning and descaling the machine's keys "
+"are unlocked and nothing is ordered from it. Coffee made at the machine "
+"meanwhile is not booked. Admins can always start it here."
+msgstr ""
+"Am Kiosk, mit ihrer Karte: Zum Reinigen und Entkalken sind die Tasten der "
+"Maschine frei, und es wird nichts bei ihr bestellt. Kaffee, der solange an"
+" der Maschine gemacht wird, wird nicht gebucht. Admins können sie hier "
+"immer starten."
 
 msgid "Starting"
 msgstr "Start"
@@ -382,6 +704,31 @@ msgstr "Den ganzen Tag aus"
 
 msgid "Times of its own"
 msgstr "Eigene Zeiten"
+
+msgid "Off"
+msgstr "Aus"
+
+msgid "Only in the dashboard: one person keeps purchases and stock"
+msgstr "Nur im Dashboard: Eine Person führt Einkäufe und Bestand"
+
+msgid ""
+"For members too: they pay in kind with purchases, at the kiosk and on their "
+"phone"
+msgstr ""
+"Auch für Mitglieder: Sie zahlen mit Einkäufen statt Geld, am Kiosk und auf "
+"dem Handy"
+
+msgid "None - the tally only"
+msgstr "Keine - nur die Strichliste"
+
+msgid "JURA over Bluetooth (Smart Connect or built-in)"
+msgstr "JURA über Bluetooth (Smart Connect oder eingebaut)"
+
+msgid "USB Bluetooth stick"
+msgstr "USB-Bluetooth-Stick"
+
+msgid "The Raspberry Pi's own Bluetooth (needs a restart)"
+msgstr "Das Bluetooth des Raspberry Pi selbst (braucht einen Neustart)"
 
 msgid "Checking the backup"
 msgstr "Backup wird geprüft"
@@ -528,6 +875,21 @@ msgstr ""
 "Die Uhr stand auf %(was)s, vor den neuesten Buchungen, und wurde auf %(now)s "
 "vorgestellt. Prüfe die Uhrzeit und stelle oder bestätige sie."
 
+msgid "Stock"
+msgstr "Bestand"
+
+msgid "Purchases"
+msgstr "Einkäufe"
+
+msgid "Spending"
+msgstr "Ausgaben"
+
+msgid "Costs"
+msgstr "Kosten"
+
+msgid "Items"
+msgstr "Artikel"
+
 #, python-format
 msgid "CoffeePy %(version)s"
 msgstr "CoffeePy %(version)s"
@@ -592,9 +954,6 @@ msgstr "Bis"
 
 msgid "Filter"
 msgstr "Filtern"
-
-msgid "failed"
-msgstr "fehlgeschlagen"
 
 msgid "No entries match."
 msgstr "Keine passenden Einträge."
@@ -968,8 +1327,291 @@ msgstr "%(name)s bearbeiten"
 msgid "Delete %(name)s?"
 msgstr "%(name)s löschen?"
 
+msgid "The coffee machine doesn't make it - not offered at the kiosk"
+msgstr "Die Kaffeemaschine macht sie nicht - am Kiosk nicht angeboten"
+
+msgid "obsolete"
+msgstr "obsolet"
+
 msgid "No coffee sorts yet."
 msgstr "Noch keine Kaffeesorten."
+
+msgid "Connection"
+msgstr "Verbindung"
+
+msgid ""
+"Optional: connected, the kiosk guides through the brew and books it once the "
+"machine has made it, and the machine's counters and messages show here. "
+"Without a machine everything works from the tally alone."
+msgstr ""
+"Optional: Verbunden führt der Kiosk durch den Bezug und bucht ihn, sobald "
+"die Maschine ihn gemacht hat, und hier erscheinen die Zähler und Meldungen "
+"der Maschine. Ohne Maschine läuft alles allein über die Strichliste."
+
+#, python-format
+msgid ""
+"The Raspberry Pi's own Bluetooth shares its chip with the WiFi this device "
+"runs for the phones: the connection to the machine drops now and then, and "
+"the chip can get stuck - the device then restarts it by itself (%(resets)s "
+"times so far). A USB Bluetooth stick avoids all of it."
+msgstr ""
+"Das eingebaute Bluetooth des Raspberry Pi teilt sich seinen Chip mit dem "
+"WLAN, das dieses Gerät für die Handys aufspannt: Die Verbindung zur Maschine "
+"bricht ab und zu ab, und der Chip kann hängen bleiben - das Gerät startet "
+"ihn dann selbst neu (bisher %(resets)s-mal). Ein USB-Bluetooth-Stick "
+"vermeidet all das."
+
+msgid "Unknown - the device's storage service is not running."
+msgstr "Unbekannt - der Speicherdienst des Geräts läuft nicht."
+
+msgid "The Raspberry Pi's own Bluetooth only comes up after a restart."
+msgstr "Das Bluetooth des Raspberry Pi kommt erst nach einem Neustart."
+
+msgid "Restart the device"
+msgstr "Gerät neu starten"
+
+msgid "Bluetooth is being switched on - reload in a few seconds."
+msgstr ""
+"Bluetooth wird eingeschaltet - lade die Seite in ein paar Sekunden neu."
+
+msgid "Bluetooth is on, but there is no adapter - is the USB stick plugged in?"
+msgstr "Bluetooth ist an, aber es gibt keinen Adapter - steckt der USB-Stick?"
+
+msgid "on"
+msgstr "an"
+
+msgid "Machine"
+msgstr "Maschine"
+
+msgid ""
+"The machine connection service has not reported yet - is the device's stack "
+"up to date?"
+msgstr ""
+"Der Dienst für die Maschinenverbindung hat sich noch nicht gemeldet - ist "
+"das Gerät auf dem neuesten Stand?"
+
+msgid "connected"
+msgstr "verbunden"
+
+msgid "not connected"
+msgstr "nicht verbunden"
+
+msgid "Messages"
+msgstr "Meldungen"
+
+msgid "none - ready"
+msgstr "keine - bereit"
+
+msgid "blocked"
+msgstr "blockiert"
+
+#, python-format
+msgid ""
+"Machine care since %(since)s (%(who)s): its keys are free, nothing is "
+"ordered from it. Ends by itself at %(until)s, later if a programme is still "
+"running then."
+msgstr ""
+"Maschinenpflege seit %(since)s (%(who)s): Die Tasten sind frei, es wird "
+"nichts bestellt. Endet von selbst um %(until)s, später, falls dann noch "
+"ein Programm läuft."
+
+msgid "Care is done"
+msgstr "Pflege ist fertig"
+
+msgid "Clean or descale the machine"
+msgstr "Maschine reinigen oder entkalken"
+
+msgid "Disconnect"
+msgstr "Trennen"
+
+msgid ""
+"No machine connected yet. Switch the machine on, close the JURA app on any "
+"phone (a connected machine can't be found), then search."
+msgstr ""
+"Noch keine Maschine verbunden. Schalte die Maschine ein, schließe die JURA-"
+"App auf allen Handys (eine verbundene Maschine lässt sich nicht finden) und "
+"suche dann."
+
+msgid "Search for machines"
+msgstr "Nach Maschinen suchen"
+
+msgid "Searching - about 15 seconds ..."
+msgstr "Suche läuft - etwa 15 Sekunden ..."
+
+msgid "Picture"
+msgstr "Bild"
+
+msgid ""
+"Your own photo of the machine - it shows here, on the overview and in the "
+"kiosk's machine state."
+msgstr ""
+"Dein eigenes Foto der Maschine - es erscheint hier, in der Übersicht und im "
+"Zustand der Maschine am Kiosk."
+
+msgid ""
+"A drawing of the machine's product line. A photo of your own machine "
+"replaces it here, on the overview and in the kiosk's machine state."
+msgstr ""
+"Eine Zeichnung der Baureihe der Maschine. Ein Foto deiner eigenen Maschine "
+"ersetzt sie hier, in der Übersicht und im Zustand der Maschine am Kiosk."
+
+msgid "Upload photo"
+msgstr "Foto hochladen"
+
+msgid "Remove photo"
+msgstr "Foto entfernen"
+
+msgid "Counters"
+msgstr "Zähler"
+
+#, python-format
+msgid "Made by the machine so far: %(total)s, of these:"
+msgstr "Bisher von der Maschine gemacht: %(total)s, davon:"
+
+msgid "Maintenance"
+msgstr "Pflege"
+
+#, python-format
+msgid "%(percent)s%% due"
+msgstr "%(percent)s%% fällig"
+
+#, python-format
+msgid "last on %(date)s"
+msgstr "zuletzt am %(date)s"
+
+msgid "Care programmes run"
+msgstr "Gelaufene Pflegeprogramme"
+
+#, python-format
+msgid "the %(n)sth in its life"
+msgstr "das %(n)s. in ihrem Leben"
+
+msgid "Products and coffee sorts"
+msgstr "Produkte und Kaffeesorten"
+
+#, python-format
+msgid ""
+"What the machine makes, and the coffee sort each is sold as at the kiosk. A "
+"sort no product of the machine is sold as is obsolete - not offered any more "
+"- unless it is marked \"without the machine\" (Coffee sorts). Free products "
+"are offered at the kiosk without a card and booked nowhere - up to "
+"%(free_max)s, more don't fit its screen."
+msgstr ""
+"Was die Maschine macht, und als welche Kaffeesorte es am Kiosk verkauft "
+"wird. Eine Sorte, die kein Produkt der Maschine ist, wird obsolet - nicht "
+"mehr angeboten -, außer sie ist als „ohne Maschine“ markiert (Kaffeesorten). "
+"Freie Produkte gibt es am Kiosk ohne Karte, gebucht wird nichts - bis zu "
+"%(free_max)s, mehr passen nicht auf seinen Bildschirm."
+
+msgid "Product"
+msgstr "Produkt"
+
+msgid "Free"
+msgstr "Frei"
+
+msgid "Water (ml)"
+msgstr "Wasser (ml)"
+
+msgid "not on the machine"
+msgstr "nicht an der Maschine"
+
+msgid "As a new sort"
+msgstr "Als neue Sorte"
+
+msgid "needed to brew it"
+msgstr "nötig zum Beziehen"
+
+msgid "Supplies"
+msgstr "Füllstände"
+
+msgid ""
+"Predicted, not measured: each product takes its water (as the machine "
+"reports it), a portion of grounds and its beans. The machine's message going "
+"away - the tank put back, the container emptied - fills it up again, and so "
+"does \"Refilled\" here or at the kiosk."
+msgstr ""
+"Vorhergesagt, nicht gemessen: Jedes Produkt nimmt sein Wasser (wie die "
+"Maschine es meldet), eine Portion Trester und seine Bohnen. Verschwindet die "
+"Meldung der Maschine - Tank wieder eingesetzt, Behälter geleert -, ist es "
+"wieder voll, ebenso nach „Nachgefüllt“ hier oder am Kiosk."
+
+#, python-format
+msgid "%(left)s%% left"
+msgstr "noch %(left)s%%"
+
+msgid "Tank (ml)"
+msgstr "Tank (ml)"
+
+msgid "Portions"
+msgstr "Portionen"
+
+msgid "Container (g)"
+msgstr "Behälter (g)"
+
+msgid "g per portion"
+msgstr "g pro Portion"
+
+msgid "Refilled"
+msgstr "Nachgefüllt"
+
+msgid "Products made"
+msgstr "Gemachte Produkte"
+
+msgid "Made"
+msgstr "Gemacht"
+
+msgid "Booked"
+msgstr "Gebucht"
+
+msgid "Not made"
+msgstr "Nicht gemacht"
+
+msgid "Products"
+msgstr "Produkte"
+
+#, python-format
+msgid "stopped at %(percent)s%%"
+msgstr "bei %(percent)s %% gestoppt"
+
+#, python-format
+msgid "order #%(id)s"
+msgstr "Bestellung #%(id)s"
+
+msgid "Left for the next one"
+msgstr "Dem Nächsten überlassen"
+
+msgid ""
+"Messages of the machine that came during or right after someone's brew - and "
+"whether they saw to it."
+msgstr ""
+"Meldungen der Maschine während oder direkt nach dem Bezug von jemandem - und "
+"ob er sich darum gekümmert hat."
+
+#, python-format
+msgid "stepped in: %(name)s"
+msgstr "eingesprungen: %(name)s"
+
+msgid "Connect"
+msgstr "Verbinden"
+
+msgid "Products made per day, last 30 days"
+msgstr "Gemachte Produkte pro Tag, letzte 30 Tage"
+
+msgid ""
+"No machine found. Is it switched on and close enough - and no phone "
+"connected to it?"
+msgstr ""
+"Keine Maschine gefunden. Ist sie eingeschaltet und nah genug - und kein "
+"Handy mit ihr verbunden?"
+
+msgid "The search did not work:"
+msgstr "Die Suche hat nicht geklappt:"
+
+msgid "No answer from the machine connection service."
+msgstr "Keine Antwort vom Dienst für die Maschinenverbindung."
+
+msgid "signal"
+msgstr "Signal"
 
 msgid "Import legacy database"
 msgstr "Alte Datenbank importieren"
@@ -1064,6 +1706,18 @@ msgstr "online"
 msgid "offline"
 msgstr "offline"
 
+msgid "ready"
+msgstr "bereit"
+
+msgid "not set up yet"
+msgstr "noch nicht eingerichtet"
+
+msgid "being cleaned"
+msgstr "wird gepflegt"
+
+msgid "Open"
+msgstr "Öffnen"
+
 msgid "Backup stick"
 msgstr "Backup-Stick"
 
@@ -1155,6 +1809,240 @@ msgstr "Alle Bestellungen (CSV)"
 
 msgid "All payments (CSV)"
 msgstr "Alle Zahlungen (CSV)"
+
+msgid ""
+"What should be on the shelf: the last stock-take plus what was bought since "
+"- nothing is taken off per cup. Enter what you count; an empty field leaves "
+"the item as it is."
+msgstr ""
+"Was im Regal sein sollte: die letzte Inventur plus alles, was seitdem "
+"gekauft wurde - pro Tasse wird nichts abgezogen. Trag ein, was du zählst; "
+"ein leeres Feld lässt den Artikel, wie er ist."
+
+#, python-format
+msgid "Counted %(quantity)s on %(when)s (%(who)s)"
+msgstr "%(quantity)s gezählt am %(when)s (%(who)s)"
+
+msgid "Never counted"
+msgstr "Noch nie gezählt"
+
+#, python-format
+msgid "%(quantity)s bought since"
+msgstr "%(quantity)s seitdem gekauft"
+
+#, python-format
+msgid ""
+"the machine used %(used)s since - about %(expected)s %(unit)s should be left"
+msgstr ""
+"die Maschine hat seitdem %(used)s verbraucht - etwa %(expected)s %(unit)s "
+"sollten noch da sein"
+
+#, python-format
+msgid "Counted %(item)s"
+msgstr "%(item)s gezählt"
+
+msgid "Counted"
+msgstr "Gezählt"
+
+msgid "Save stock-take"
+msgstr "Inventur speichern"
+
+#, python-format
+msgid ""
+"No items yet - add coffee, milk and the like under <a "
+"href=\"%(items_url)s\">Items</a>."
+msgstr ""
+"Noch keine Artikel - leg Kaffee, Milch und Co. unter <a "
+"href=\"%(items_url)s\">Artikel</a> an."
+
+msgid "Recent stock-takes"
+msgstr "Letzte Inventuren"
+
+msgid ""
+"What a cup cost, worked out from the purchases and stock-takes - and what "
+"the coffee sorts would have to cost for that. Only a suggestion: the price "
+"is still set under Coffee sorts."
+msgstr ""
+"Was eine Tasse gekostet hat, berechnet aus Einkäufen und Inventuren - und "
+"was die Kaffeesorten dafür kosten müssten. Nur ein Vorschlag: Den Preis "
+"setzt du weiterhin unter Kaffeesorten."
+
+#, python-format
+msgid "%(months)s months"
+msgstr "%(months)s Monate"
+
+msgid "Cost per cup"
+msgstr "Kosten pro Tasse"
+
+msgid "from stock-takes"
+msgstr "aus Inventuren"
+
+msgid "from purchases"
+msgstr "aus Einkäufen"
+
+msgid "Revenue - purchases"
+msgstr "Einnahmen - Einkäufe"
+
+msgid "Written off"
+msgstr "Abgeschrieben"
+
+#, python-format
+msgid "%(percent)s%% of revenue"
+msgstr "%(percent)s%% der Einnahmen"
+
+msgid "Per item"
+msgstr "Je Artikel"
+
+msgid "Bought"
+msgstr "Gekauft"
+
+msgid "Used"
+msgstr "Verbraucht"
+
+msgid "Per cup"
+msgstr "Pro Tasse"
+
+msgid "no two stock-takes"
+msgstr "keine zwei Inventuren"
+
+msgid "No purchases in this period."
+msgstr "Keine Einkäufe in diesem Zeitraum."
+
+msgid "Price suggestion"
+msgstr "Preisvorschlag"
+
+#, python-format
+msgid ""
+"Strokes × cost per cup, adjusted by %(adjustment)s%%, rounded up to 5 cents."
+msgstr ""
+"Hübe × Kosten pro Tasse, angepasst um %(adjustment)s%%, auf 5 Cent "
+"aufgerundet."
+
+msgid "Strokes"
+msgstr "Hübe"
+
+msgid "Price now"
+msgstr "Preis jetzt"
+
+msgid "Suggestion"
+msgstr "Vorschlag"
+
+#, python-format
+msgid ""
+"Not enough data yet: a suggestion needs purchases in at least %(months)s "
+"months of the period and %(cups)s cups."
+msgstr ""
+"Noch nicht genug Daten: Ein Vorschlag braucht Einkäufe in mindestens "
+"%(months)s Monaten des Zeitraums und %(cups)s Tassen."
+
+msgid "Save price adjustment"
+msgstr "Preisanpassung speichern"
+
+msgid "Edit item"
+msgstr "Artikel bearbeiten"
+
+msgid "Add item"
+msgstr "Artikel hinzufügen"
+
+msgid "Used by the coffee machine"
+msgstr "Verbrauch der Kaffeemaschine"
+
+msgid ""
+"How much of it one product takes, in the item's unit (e.g. 0.008 for 8 g of "
+"beans counted in kg). With the machine's counters, the stock shows what "
+"should be left since the last stock-take - cups past the tally included."
+msgstr ""
+"Wie viel davon ein Produkt verbraucht, in der Einheit des Artikels (z. B. "
+"0,008 für 8 g Bohnen, wenn in kg gezählt wird). Mit den Zählern der Maschine "
+"zeigt der Bestand, was seit der letzten Inventur noch da sein sollte - "
+"Tassen an der Strichliste vorbei eingeschlossen."
+
+msgid "Suggest for coffee beans"
+msgstr "Vorschlag für Kaffeebohnen"
+
+msgid "Suggest for milk (estimated)"
+msgstr "Vorschlag für Milch (geschätzt)"
+
+msgid ""
+"Beans: the portion under Coffee machine → Supplies times the product's cups. "
+"Milk: an estimate - the machine doesn't say; best measure one foam into a "
+"jug once. Check the values, then save."
+msgstr ""
+"Bohnen: die Portion unter Kaffeemaschine → Füllstände mal die Tassen des "
+"Produkts. Milch: geschätzt - die Maschine sagt es nicht; am besten einmal "
+"einen Milchschaum in einen Messbecher laufen lassen. Werte prüfen, dann "
+"speichern."
+
+msgid ""
+"What members can book as a purchase. An item that was bought can't be "
+"deleted - switch off \"Can be booked\" instead."
+msgstr ""
+"Was Mitglieder als Einkauf buchen können. Ein Artikel, der schon gekauft "
+"wurde, lässt sich nicht löschen - schalte stattdessen „Buchbar“ aus."
+
+msgid "not bookable"
+msgstr "nicht buchbar"
+
+msgid "No items yet."
+msgstr "Noch keine Artikel."
+
+msgid "Edit purchase"
+msgstr "Einkauf bearbeiten"
+
+msgid "Enter purchase"
+msgstr "Einkauf erfassen"
+
+#, python-format
+msgid "Purchase of %(name)s"
+msgstr "Einkauf von %(name)s"
+
+msgid "Purchase from the coffee box"
+msgstr "Einkauf aus der Kaffeekasse"
+
+msgid ""
+"A member who paid is credited the price, like a payment - from the coffee "
+"box, nobody is."
+msgstr ""
+"Hat ein Mitglied bezahlt, wird ihm der Preis gutgeschrieben, wie eine "
+"Zahlung - bei der Kaffeekasse niemandem."
+
+msgid ""
+"What was bought for everyone, newest first. A purchase a member paid for is "
+"credited to them at the price paid - corrected or deleted here, the credit "
+"follows. One from the coffee box credits nobody."
+msgstr ""
+"Was für alle gekauft wurde, neueste zuerst. Hat ein Mitglied bezahlt, wird "
+"ihm der Preis gutgeschrieben - wird der Einkauf hier korrigiert oder "
+"gelöscht, folgt die Gutschrift. Ein Einkauf aus der Kaffeekasse schreibt "
+"niemandem etwas gut."
+
+msgid "Coffee box"
+msgstr "Kaffeekasse"
+
+#, python-format
+msgid "Delete %(name)s's purchase from %(when)s? The credit goes with it."
+msgstr ""
+"Einkauf von %(name)s vom %(when)s löschen? Die Gutschrift wird mit gelöscht."
+
+#, python-format
+msgid "Delete the coffee box's purchase from %(when)s?"
+msgstr "Einkauf der Kaffeekasse vom %(when)s löschen?"
+
+msgid "No purchases yet."
+msgstr "Noch keine Einkäufe."
+
+msgid "What the purchases of the last 12 months cost, per month and item."
+msgstr ""
+"Was die Einkäufe der letzten 12 Monate gekostet haben, je Monat und Artikel."
+
+msgid "Month"
+msgstr "Monat"
+
+msgid "Total"
+msgstr "Summe"
+
+msgid "No purchases in the last 12 months."
+msgstr "Keine Einkäufe in den letzten 12 Monaten."
 
 msgid "CoffeePy Dashboard - Login"
 msgstr "CoffeePy-Dashboard - Anmeldung"
@@ -1355,6 +2243,16 @@ msgstr "Ausgeschieden"
 msgid "New name at next coffee"
 msgstr "Neuer Name beim nächsten Kaffee"
 
+msgid ""
+"Asked at their next card tap - nothing is booked for them until they confirm "
+"it."
+msgstr ""
+"Wird beim nächsten Antippen der Karte gefragt - bis zur Bestätigung wird "
+"nichts gebucht."
+
+msgid "Privacy notice not confirmed"
+msgstr "Datenschutzhinweis nicht bestätigt"
+
 msgid "UID"
 msgstr "UID"
 
@@ -1482,16 +2380,16 @@ msgid "Payment methods"
 msgstr "Zahlungsmethoden"
 
 msgid ""
-"Cash is always available and isn't listed here. Pick a provider (PayPal, "
-"PayPal Pool or WERO) and fill in just the one identifier it needs so members "
-"can pay/scan-to-pay via the kiosk and their linked phone - or use \"Custom "
-"link\" for anything else."
+"Cash is always available and isn't listed here. Pick a provider - PayPal, a "
+"PayPal Pool or a GiroCode for a bank transfer - and fill in what it asks "
+"for, so members can pay or scan to pay at the kiosk and on their phone; or "
+"use \"Custom link\" for anything else."
 msgstr ""
 "Bar ist immer verfügbar und steht hier nicht in der Liste. Wähle einen "
-"Anbieter (PayPal, PayPal Pool oder WERO) und trage nur die eine Kennung ein, "
-"die er braucht, damit Mitglieder über den Kiosk und ihr verknüpftes Handy "
-"bezahlen bzw. per Scan bezahlen können - oder nimm \"Eigener Link\" für "
-"alles andere."
+"Anbieter - PayPal, einen PayPal Pool oder einen GiroCode für eine "
+"Überweisung - und trag ein, was er braucht, damit Mitglieder am Kiosk und "
+"auf ihrem Handy bezahlen oder per Scan bezahlen können; oder nimm \"Eigener "
+"Link\" für alles andere."
 
 msgid "inactive"
 msgstr "inaktiv"
@@ -1561,6 +2459,9 @@ msgstr "Bestellungen (€)"
 msgid "Payments (€)"
 msgstr "Zahlungen (€)"
 
+msgid "Purchases (€)"
+msgstr "Einkäufe (€)"
+
 msgid "Last 12 months"
 msgstr "Letzte 12 Monate"
 
@@ -1626,6 +2527,44 @@ msgstr ""
 "Anleitung). Der Pranger im Dashboard, für den, der das Geld einsammelt, "
 "bleibt so oder so."
 
+msgid "Privacy notice"
+msgstr "Datenschutzhinweis"
+
+msgid ""
+"Every member confirms it before their first booking - at their next card "
+"tap, or on their phone - and nothing is booked for them until they do: what "
+"this device records about them, what for, where it stays, and a link to the "
+"full documentation (docs/PRIVACY.md on GitHub). The GDPR also asks it to "
+"name who is responsible for the data, and how to reach them."
+msgstr ""
+"Jedes Mitglied bestätigt ihn vor der ersten Buchung - beim nächsten Antippen "
+"der Karte oder auf dem Handy -, vorher wird nichts gebucht. Er sagt, was "
+"dieses Gerät erfasst, wozu und wo es bleibt, und verlinkt die vollständige "
+"Dokumentation (docs/PRIVACY.md auf GitHub). Die DSGVO verlangt außerdem, "
+"dass er nennt, wer für die Daten verantwortlich ist und wie man diese Person "
+"erreicht."
+
+msgid "Purchases and inventory"
+msgstr "Einkäufe und Inventar"
+
+msgid ""
+"What is bought for everyone - coffee, milk, cookies - with its price, the "
+"stock and what a cup costs. Only in the dashboard, admins and managers enter "
+"purchases and stock-takes; a purchase is either credited to the member who "
+"paid or paid from the coffee box. For members too, everyone books their "
+"purchases at the kiosk or on their phone and is credited the price they paid "
+"- a payment in kind - and the members marked \"May take stock\" correct the "
+"stock there. Switched off, the purchases already booked stay credited."
+msgstr ""
+"Was für alle gekauft wird - Kaffee, Milch, Kekse - mit Preis, dazu der "
+"Bestand und was eine Tasse kostet. Nur im Dashboard tragen Admins und "
+"Manager Einkäufe und Inventuren ein; ein Einkauf wird entweder dem Mitglied "
+"gutgeschrieben, das bezahlt hat, oder aus der Kaffeekasse bezahlt. Auch für "
+"Mitglieder: Alle buchen ihre Einkäufe am Kiosk oder auf dem Handy und "
+"bekommen den bezahlten Preis gutgeschrieben - eine Zahlung mit Naturalien -, "
+"und die Mitglieder mit „Darf Inventur machen“ korrigieren dort den Bestand. "
+"Ausgeschaltet bleiben die schon gebuchten Einkäufe gutgeschrieben."
+
 msgid "Night rest"
 msgstr "Nachtruhe"
 
@@ -1649,9 +2588,6 @@ msgstr ""
 "Fernanmeldung am Betriebssystem des Geräts - die braucht das Provisioning-"
 "Tool und die Wartung. Nach der Installation ist sie aus; hier eingeschaltet, "
 "bleibt sie an, auch über Neustarts hinweg, bis sie wieder ausgeschaltet wird."
-
-msgid "Unknown - the device's storage service is not running."
-msgstr "Unbekannt - der Speicherdienst des Geräts läuft nicht."
 
 msgid ""
 "SSH is on: anyone on the network who knows the password of the Pi's user can "
@@ -1964,14 +2900,14 @@ msgstr "Bitte beide Konten auswählen."
 msgid "Pick two different accounts."
 msgstr "Bitte zwei verschiedene Konten auswählen."
 
+msgid "Saved - the kiosk follows with its next poll."
+msgstr "Gespeichert - der Kiosk folgt mit seiner nächsten Abfrage."
+
 msgid "SSH is being switched on - reload in a few seconds."
 msgstr "SSH wird eingeschaltet - lade die Seite in ein paar Sekunden neu."
 
 msgid "SSH is being switched off - reload in a few seconds."
 msgstr "SSH wird ausgeschaltet - lade die Seite in ein paar Sekunden neu."
-
-msgid "Saved - the kiosk follows with its next poll."
-msgstr "Gespeichert - der Kiosk folgt mit seiner nächsten Abfrage."
 
 msgid "Saved - the kiosk follows within a minute."
 msgstr "Gespeichert - der Kiosk folgt innerhalb einer Minute."
@@ -1995,6 +2931,9 @@ msgstr "Ein Import läuft - warte, bis er fertig ist."
 #, python-format
 msgid "Database reset - deleted %(summary)s."
 msgstr "Datenbank zurückgesetzt - gelöscht: %(summary)s."
+
+msgid "Inventory items"
+msgstr "Inventar-Artikel"
 
 msgid "Audit log entries"
 msgstr "Protokolleinträge"
@@ -2067,6 +3006,74 @@ msgstr "Setz den Haken, um zu bestätigen, dass der Stick gelöscht werden darf.
 msgid "Please choose a backup file."
 msgstr "Bitte wähle eine Backup-Datei."
 
+msgid "Saved - the machine connection takes it over within a minute."
+msgstr ""
+"Gespeichert - die Maschinenverbindung übernimmt es innerhalb einer Minute."
+
+msgid "That is not a machine that can be connected."
+msgstr "Das ist keine Maschine, die sich verbinden lässt."
+
+msgid "Connecting - this takes up to a minute."
+msgstr "Wird verbunden - das dauert bis zu einer Minute."
+
+msgid "The machine is disconnected."
+msgstr "Die Maschine ist getrennt."
+
+msgid "Created - check its price."
+msgstr "Angelegt - prüfe den Preis."
+
+msgid ""
+"That is no photo this device can show - a JPEG, PNG or WebP up to 1.5 MB."
+msgstr ""
+"Das ist kein Foto, das dieses Gerät zeigen kann - ein JPEG, PNG oder WebP "
+"bis 1,5 MB."
+
+msgid "Saved - the photo now shows wherever the machine does."
+msgstr ""
+"Gespeichert - das Foto erscheint jetzt überall, wo die Maschine gezeigt wird."
+
+msgid "The photo is removed - the drawing shows again."
+msgstr "Das Foto ist entfernt - die Zeichnung erscheint wieder."
+
+msgid ""
+"The machine's keys are unlocked - please end the care when you are done."
+msgstr ""
+"Die Tasten der Maschine werden freigegeben - bitte beende die Pflege, wenn"
+" du fertig bist."
+
+msgid "Not now - the machine is making something."
+msgstr "Gerade nicht - die Maschine bereitet etwas zu."
+
+msgid "The care is done - orders go on."
+msgstr "Die Pflege ist fertig - es kann wieder bestellt werden."
+
+msgid "The device restarts - the dashboard is back in about two minutes."
+msgstr ""
+"Das Gerät startet neu - das Dashboard ist in etwa zwei Minuten wieder da."
+
+#, python-format
+msgid "%(item)s: enter a number of at least 0."
+msgstr "%(item)s: gib eine Zahl ab 0 ein."
+
+msgid "Stock saved."
+msgstr "Bestand gespeichert."
+
+msgid "Purchase entered."
+msgstr "Einkauf erfasst."
+
+msgid "Purchase saved."
+msgstr "Einkauf gespeichert."
+
+msgid "Purchase deleted."
+msgstr "Einkauf gelöscht."
+
+msgid "Price adjustment saved."
+msgstr "Preisanpassung gespeichert."
+
+#, python-format
+msgid "%(item)s has purchases - switch off \"Can be booked\" instead."
+msgstr "%(item)s hat Einkäufe - schalte stattdessen „Buchbar“ aus."
+
 msgid "An update is already being applied."
 msgstr "Es wird schon ein Update eingespielt."
 
@@ -2128,6 +3135,36 @@ msgid "Expires in %(minutes)s minutes and works once"
 msgstr "Läuft in %(minutes)s Minuten ab und funktioniert einmal"
 
 msgid ""
+"Being cleaned or descaled: its keys are free, nothing is ordered from it."
+msgstr ""
+"Wird gereinigt oder entkalkt: Ihre Tasten sind frei, es wird nichts "
+"bestellt."
+
+msgid "Not connected - nothing can be ordered from it until it is back."
+msgstr ""
+"Nicht verbunden - bis sie wieder da ist, kann nichts bei ihr bestellt "
+"werden."
+
+msgid "The machine needs attention before it can make anything."
+msgstr "Die Maschine braucht Aufmerksamkeit, bevor sie etwas machen kann."
+
+msgid "Ready - and something wants doing soon."
+msgstr "Bereit - und bald ist etwas zu tun."
+
+msgid "Ready."
+msgstr "Bereit."
+
+msgid ""
+"Is the machine finished and ready for the next coffee? Then its keys are "
+"locked again and orders go on."
+msgstr ""
+"Ist die Maschine fertig und bereit für den nächsten Kaffee? Dann werden "
+"ihre Tasten wieder gesperrt, und es kann wieder bestellt werden."
+
+msgid "Beans refilled"
+msgstr "Bohnen nachgefüllt"
+
+msgid ""
 "Only for whoever looks after this coffee machine - you don't need any of "
 "this to get a coffee."
 msgstr ""
@@ -2144,33 +3181,6 @@ msgstr "Kaffeesorten, Mitglieder, Statistik und mehr verwalten"
 msgid "Version %(version)s"
 msgstr "Version %(version)s"
 
-msgid "CoffeePy Kiosk"
-msgstr "CoffeePy-Kiosk"
-
-msgid "Order"
-msgstr "Bestellen"
-
-msgid "Pay"
-msgstr "Bezahlen"
-
-msgid "Settings"
-msgstr "Einstellungen"
-
-msgid "Ranking"
-msgstr "Rangliste"
-
-msgid "Loading…"
-msgstr "Lädt…"
-
-msgid "Space"
-msgstr "Leertaste"
-
-msgid "We'll be right back"
-msgstr "Wir sind gleich wieder da"
-
-msgid "CoffeePy is being updated - ordering is paused for a moment."
-msgstr "CoffeePy wird gerade aktualisiert - Bestellen ist kurz pausiert."
-
 msgid "Card reader not available"
 msgstr "Kartenleser nicht verfügbar"
 
@@ -2185,6 +3195,9 @@ msgstr "um dein Konto zu sehen oder zu bezahlen"
 
 msgid "to change your settings"
 msgstr "um deine Einstellungen zu ändern"
+
+msgid "to book what you bought"
+msgstr "um deinen Einkauf zu buchen"
 
 msgid "to order a coffee"
 msgstr "um einen Kaffee zu bestellen"
@@ -2207,6 +3220,16 @@ msgstr ""
 #, python-format
 msgid "You are logged out after %(seconds)s seconds."
 msgstr "Nach %(seconds)s Sekunden wirst du abgemeldet."
+
+msgid "Pick what you bought for everyone - coffee, milk, cookies."
+msgstr "Wähle, was du für alle gekauft hast - Kaffee, Milch, Kekse."
+
+msgid ""
+"Enter the quantity and what you paid for all of it: that is credited to your "
+"balance."
+msgstr ""
+"Gib Menge und bezahlten Gesamtpreis ein: Er wird deinem Guthaben "
+"gutgeschrieben."
 
 msgid "Change your name and your favourite coffee."
 msgstr "Ändere deinen Namen und deinen Lieblingskaffee."
@@ -2236,6 +3259,34 @@ msgid ""
 msgstr ""
 "Bei einer neuen Karte oder einem Namen, der noch nicht passt, fragt der "
 "Kiosk zuerst nach deinem Namen."
+
+msgid "Machine care - no coffee right now."
+msgstr "Maschinenpflege - gerade kein Kaffee."
+
+msgid "Done? Tap here"
+msgstr "Fertig? Hier tippen"
+
+#, python-format
+msgid "The machine is in use from a phone (No. %(number)s)"
+msgstr "Die Maschine wird per Handy bedient (Nr. %(number)s)"
+
+#, python-format
+msgid "The machine is in use (No. %(number)s)"
+msgstr "Die Maschine ist belegt (Nr. %(number)s)"
+
+#, python-format
+msgid "<b>No. %(number)s</b>, it's your turn - tap your card"
+msgstr "<b>Nr. %(number)s</b>, du bist dran - leg deine Karte auf"
+
+#, python-format
+msgid "waiting: %(n)s"
+msgstr "wartend: %(n)s"
+
+msgid "Free, no card needed:"
+msgstr "Gratis, ohne Karte:"
+
+msgid "free · no card needed"
+msgstr "gratis · ohne Karte"
 
 #, python-format
 msgid "Assigning card to account %(name)s"
@@ -2271,12 +3322,208 @@ msgstr ""
 "Handy oder PC ab - der Touchscreen hat keine Tastatur."
 
 #, python-format
+msgid "Saved, %(name)s!"
+msgstr "Gespeichert, %(name)s!"
+
+msgid "Your settings are stored - you are logged out."
+msgstr "Deine Einstellungen sind gespeichert – du bist abgemeldet."
+
+#, python-format
 msgid "Thank you, %(name)s!"
 msgstr "Danke, %(name)s!"
+
+msgid "The machine needs you once more - please do this now:"
+msgstr "Die Maschine braucht dich noch einmal - bitte mach das jetzt:"
+
+msgid "Done - thanks, hero!"
+msgstr "Erledigt - danke, Held!"
 
 #, python-format
 msgid "Hi %(name)s!"
 msgstr "Hallo %(name)s!"
+
+msgid "Machine care"
+msgstr "Maschinenpflege"
+
+msgid "Put your cup under the outlet"
+msgstr "Stell deine Tasse unter den Auslauf"
+
+msgid "Free - nothing is booked."
+msgstr "Frei - es wird nichts gebucht."
+
+#, python-format
+msgid ""
+"%(count)s × %(sort)s in a row, into this cup or jug - each booked once the "
+"machine has made it."
+msgstr ""
+"%(count)s × %(sort)s hintereinander in diese Tasse oder Kanne - jede wird "
+"gebucht, sobald die Maschine sie gemacht hat."
+
+#, python-format
+msgid "%(sort)s - booked once the machine has made it."
+msgstr "%(sort)s - gebucht, sobald die Maschine fertig ist."
+
+msgid "The machine needs this first:"
+msgstr "Die Maschine braucht zuerst:"
+
+msgid "Better do this first, before you start:"
+msgstr "Mach das besser zuerst, bevor du startest:"
+
+msgid "The other cups aren't made."
+msgstr "Die übrigen Tassen werden nicht gemacht."
+
+msgid ""
+"This one is still being made. To stop it as well, press a key on the machine "
+"- it is booked either way."
+msgstr ""
+"Diese hier wird noch gemacht. Willst du sie auch stoppen, drück eine Taste "
+"an der Maschine - gebucht wird sie in jedem Fall."
+
+msgid "The machine is getting ready ..."
+msgstr "Die Maschine bereitet sich vor ..."
+
+#, python-format
+msgid "Your %(sort)s is on its way"
+msgstr "Dein %(sort)s kommt"
+
+#, python-format
+msgid "Cup %(cup)s of %(count)s"
+msgstr "Tasse %(cup)s von %(count)s"
+
+msgid "Leave the cup where it is until the machine is done."
+msgstr "Lass die Tasse stehen, bis die Maschine fertig ist."
+
+msgid "To stop it, press a key on the machine."
+msgstr "Zum Stoppen drückst du eine Taste an der Maschine."
+
+msgid "To stop it, press a key on the machine - it is booked all the same."
+msgstr ""
+"Zum Stoppen drückst du eine Taste an der Maschine - gebucht wird trotzdem."
+
+msgid "Right after, please:"
+msgstr "Gleich danach bitte:"
+
+#, python-format
+msgid "%(made)s of %(count)s made and booked"
+msgstr "%(made)s von %(count)s gemacht und gebucht"
+
+msgid "Nothing was booked"
+msgstr "Es wurde nichts gebucht"
+
+msgid "Now tap your card"
+msgstr "Leg jetzt deine Karte auf"
+
+msgid ""
+"Then the machine's keys are free for cleaning and descaling, and nothing is "
+"ordered from it until you are done."
+msgstr ""
+"Dann sind die Tasten der Maschine zum Reinigen und Entkalken frei, und bis"
+" du fertig bist, wird nichts bei ihr bestellt."
+
+msgid "The machine is yours"
+msgstr "Die Maschine gehört dir"
+
+msgid ""
+"Its keys are free in a few seconds. Please only clean or descale - coffee "
+"made now isn't booked."
+msgstr ""
+"Ihre Tasten sind in ein paar Sekunden frei. Bitte nur reinigen oder "
+"entkalken - Kaffee wird jetzt nicht gebucht."
+
+msgid "When you are done, tap the yellow bar on this screen."
+msgstr ""
+"Wenn du fertig bist, tippe auf den gelben Balken auf diesem Bildschirm."
+
+msgid "Enjoy!"
+msgstr "Lass es dir schmecken!"
+
+msgid "The machine is being cleaned or descaled"
+msgstr "Die Maschine wird gereinigt oder entkalkt"
+
+#, python-format
+msgid "You keep your place - No. %(number)s"
+msgstr "Dein Platz bleibt dir - Nr. %(number)s"
+
+msgid "Nothing is booked until your coffee is made."
+msgstr "Gebucht wird erst, wenn dein Kaffee gemacht ist."
+
+msgid "Waiting for the machine …"
+msgstr "Warten auf die Maschine …"
+
+msgid "It is getting ready - one moment."
+msgstr "Sie macht sich bereit - einen Moment."
+
+msgid "It isn't connected right now. If it is switched off, switch it on."
+msgstr "Sie ist gerade nicht verbunden. Ist sie aus, schalte sie ein."
+
+#, python-format
+msgid "%(count)s × %(sort)s"
+msgstr "%(count)s × %(sort)s"
+
+msgid ""
+"Stay here: once it is ready, put your cup under it. Nothing is booked until "
+"your coffee is made."
+msgstr ""
+"Bleib hier: Sobald sie bereit ist, stell deine Tasse drunter. Gebucht wird "
+"erst, wenn dein Kaffee gemacht ist."
+
+#, python-format
+msgid "You are in line - No. %(number)s"
+msgstr "Du bist angestellt - Nr. %(number)s"
+
+#, python-format
+msgid "Before you: %(n)s"
+msgstr "Vor dir: %(n)s"
+
+#, python-format
+msgid ""
+"When it is your turn, tap your card again - or start it on your phone. You "
+"then have %(seconds)s seconds."
+msgstr ""
+"Wenn du dran bist, leg deine Karte wieder auf - oder starte am Handy. Du "
+"hast dann %(seconds)s Sekunden."
+
+msgid "Give up my place"
+msgstr "Platz freigeben"
+
+#, python-format
+msgid "Back in %(seconds)ss"
+msgstr "Zurück in %(seconds)ss"
+
+msgid "Cancel: the machine makes this cup, but none after it."
+msgstr ""
+"Abbrechen: Die Maschine macht diese Tasse noch, aber keine weitere mehr."
+
+#, python-format
+msgid "Cancelled in %(seconds)ss"
+msgstr "Abbruch in %(seconds)ss"
+
+msgid "Start"
+msgstr "Start"
+
+#, python-format
+msgid "Hi %(name)s - before you go on"
+msgstr "Hallo %(name)s - bevor es weitergeht"
+
+msgid "Welcome, new card! Before you go on"
+msgstr "Willkommen, neue Karte! Bevor es weitergeht"
+
+msgid "Scan to read it"
+msgstr "Zum Lesen scannen"
+
+msgid "Without your confirmation you can't order or book anything here."
+msgstr ""
+"Ohne deine Bestätigung kannst du hier nichts bestellen und nichts buchen."
+
+msgid "No, log out"
+msgstr "Nein, abmelden"
+
+#, python-format
+msgid "Automatic logout in %(seconds)ss"
+msgstr "Automatische Abmeldung in %(seconds)s s"
+
+msgid "Understood - go on"
+msgstr "Verstanden - weiter"
 
 msgid "Top 3 all-time"
 msgstr "Top 3 insgesamt"
@@ -2286,18 +3533,23 @@ msgstr "Top 3 in diesem Monat"
 
 #, python-format
 msgid ""
+"The machine is taken - a coffee from it puts you in line (before you: %(n)s)."
+msgstr ""
+"Die Maschine ist belegt - ein Kaffee aus ihr stellt dich an (vor dir: %(n)s)."
+
+#, python-format
+msgid ""
 "Reminder: you still owe %(amount)s€ from last month - please settle up soon "
 "(see Pay)."
 msgstr ""
 "Erinnerung: Du schuldest noch %(amount)s€ aus dem letzten Monat - bitte "
 "begleiche das bald (siehe Bezahlen)."
 
+msgid "My coffees"
+msgstr "Meine Kaffees"
+
 msgid "Back"
 msgstr "Zurück"
-
-#, python-format
-msgid "Automatic logout in %(seconds)ss"
-msgstr "Automatische Abmeldung in %(seconds)s s"
 
 #, python-format
 msgid "Automatic checkout in %(seconds)ss"
@@ -2312,10 +3564,23 @@ msgstr "Willkommen, neue Karte!"
 msgid "Who are you?"
 msgstr "Wer bist du?"
 
+msgid "This card is new here. Your name first - then on to your purchase."
+msgstr ""
+"Diese Karte ist neu hier. Erst dein Name - dann geht es weiter zum Einkauf."
+
+msgid ""
+"Before your purchase: it is credited to a name your colleagues recognise."
+msgstr ""
+"Vor dem Einkauf: Er wird einem Namen gutgeschrieben, an dem dich deine "
+"Kolleg:innen erkennen."
+
 msgid "Before your coffee: the ranking needs a name your colleagues recognise."
 msgstr ""
 "Vor dem Kaffee: Die Rangliste braucht einen Namen, an dem dich deine "
 "Kolleg:innen erkennen."
+
+msgid "Saved - your coffees are on the order screen now."
+msgstr "Gespeichert - deine Kaffees stehen jetzt beim Bestellen."
 
 #, python-format
 msgid "Card UID: %(uid)s"
@@ -2334,11 +3599,47 @@ msgstr "Tastatur"
 msgid "Link this phone"
 msgstr "Dieses Handy verknüpfen"
 
+msgid "empty"
+msgstr "leer"
+
+msgid "normal"
+msgstr "normal"
+
+msgid ""
+"Your coffee the way you like it - it appears first when you order. Several "
+"cups run one after the other into the same big cup or jug, each at the "
+"sort's price."
+msgstr ""
+"Dein Kaffee, wie du ihn magst - er steht beim Bestellen ganz vorne. Mehrere "
+"Tassen laufen nacheinander in dieselbe große Tasse oder Kanne, jede zum "
+"Preis der Sorte."
+
+msgid "Strength"
+msgstr "Stärke"
+
+msgid "Temperature"
+msgstr "Temperatur"
+
+msgid "Preselect"
+msgstr "Vorwählen"
+
+msgid "Show only my coffees when I order (the other sorts one page on)"
+msgstr ""
+"Beim Bestellen nur meine Kaffees zeigen (die anderen Sorten eine Seite "
+"weiter)"
+
 msgid "Cups in total"
 msgstr "Tassen insgesamt"
 
 msgid "Balance"
 msgstr "Kontostand"
+
+msgid "Enter an amount above 0."
+msgstr "Gib einen Betrag über 0 ein."
+
+#, python-format
+msgid "Paid %(amount)s€ (%(method)s) - thank you!"
+msgstr "%(amount)s€ bezahlt (%(method)s) – danke!"
 
 msgid "Payment amount"
 msgstr "Betrag"
@@ -2346,11 +3647,68 @@ msgstr "Betrag"
 msgid "Or scan to pay what you owe directly:"
 msgstr "Oder scanne, um den offenen Betrag direkt zu bezahlen:"
 
+msgid "Pay"
+msgstr "Bezahlen"
+
+msgctxt "kiosk screen"
+msgid "Purchase"
+msgstr "Einkauf"
+
+msgid "Stock-take"
+msgstr "Inventur"
+
+#, python-format
+msgid ""
+"Thank you! %(quantity)s %(unit)s %(item)s booked - %(price)s€ credited to "
+"you."
+msgstr ""
+"Danke! %(quantity)s %(unit)s %(item)s gebucht - %(price)s€ werden dir "
+"gutgeschrieben."
+
+#, python-format
+msgid "Saved: %(item)s %(quantity)s %(unit)s."
+msgstr "Gespeichert: %(item)s %(quantity)s %(unit)s."
+
+msgid "What did you buy?"
+msgstr "Was hast du gekauft?"
+
+msgid ""
+"Nothing can be booked yet - an admin adds coffee, milk and the like in the "
+"dashboard."
+msgstr ""
+"Noch nichts buchbar - ein Admin legt Kaffee, Milch und Co. im Dashboard an."
+
+msgid "What did you count? Under each item: what should be there."
+msgstr "Was hast du gezählt? Unter jedem Artikel: was da sein sollte."
+
+msgid "Book purchase"
+msgstr "Einkauf buchen"
+
+msgid "Save count"
+msgstr "Zählung speichern"
+
 msgid "All time"
 msgstr "Gesamt"
 
 msgid "This month"
 msgstr "Dieser Monat"
+
+msgid "Ran off"
+msgstr "Weggelaufen"
+
+#, python-format
+msgid "ran off %(n)s×"
+msgstr "%(n)s× weggelaufen"
+
+#, python-format
+msgid "hero %(n)s×"
+msgstr "%(n)s× Held"
+
+msgid "Water, grounds, beans: whoever gets the message sees to it"
+msgstr "Wasser, Trester, Bohnen: Wer die Meldung bekommt, kümmert sich"
+
+msgid "Nobody ran off this month!"
+msgstr "Diesen Monat ist niemand weggelaufen!"
 
 msgid "Settle up under “Pay”"
 msgstr "Begleiche deine Schulden unter „Bezahlen“"
@@ -2360,6 +3718,32 @@ msgstr "Alle haben bezahlt!"
 
 msgid "cups"
 msgstr "Tassen"
+
+msgid "The machine needs attention first."
+msgstr "Die Maschine braucht zuerst Aufmerksamkeit."
+
+msgid "The machine is busy with another product."
+msgstr "Die Maschine ist mit einem anderen Produkt beschäftigt."
+
+msgid "The connection to the machine was lost."
+msgstr "Die Verbindung zur Maschine ist abgebrochen."
+
+msgid "The machine can't be reached right now."
+msgstr "Die Maschine ist gerade nicht erreichbar."
+
+msgid "Stopped - the other cups aren't made."
+msgstr "Gestoppt - die übrigen Tassen werden nicht gemacht."
+
+msgid ""
+"The machine is being cleaned or descaled - please come back in a moment."
+msgstr ""
+"Die Maschine wird gereinigt oder entkalkt - komm bitte gleich wieder."
+
+msgid "Your turn is over - order again to get back in line."
+msgstr "Deine Zeit ist um - bestell nochmal, um dich wieder anzustellen."
+
+msgid "The machine didn't make it."
+msgstr "Die Maschine hat es nicht gemacht."
 
 msgid "Enjoy your coffee!"
 msgstr "Lass ihn dir schmecken!"
@@ -2430,6 +3814,36 @@ msgstr "CoffeePy wird gestartet"
 msgid "Restoring a backup"
 msgstr "Ein Backup wird eingespielt"
 
+msgid "CoffeePy Kiosk"
+msgstr "CoffeePy-Kiosk"
+
+msgid "Order"
+msgstr "Bestellen"
+
+msgid "Settings"
+msgstr "Einstellungen"
+
+msgid "Ranking"
+msgstr "Rangliste"
+
+msgid "Loading…"
+msgstr "Lädt…"
+
+msgid "Space"
+msgstr "Leertaste"
+
+msgid "We'll be right back"
+msgstr "Wir sind gleich wieder da"
+
+msgid "CoffeePy is being updated - ordering is paused for a moment."
+msgstr "CoffeePy wird gerade aktualisiert - Bestellen ist kurz pausiert."
+
+msgid "Pick an item and enter a quantity and a price above 0."
+msgstr "Wähle einen Artikel und gib Menge und Preis über 0 ein."
+
+msgid "Pick an item and enter what you counted."
+msgstr "Wähle einen Artikel und gib ein, was du gezählt hast."
+
 msgid ""
 "That card is already linked to another account - please try a different card."
 msgstr ""
@@ -2445,6 +3859,75 @@ msgstr "Weitere Sorten"
 #, python-format
 msgid "More sorts (%(page)s of %(pages)s)"
 msgstr "Weitere Sorten (%(page)s von %(pages)s)"
+
+msgid "as the machine makes it"
+msgstr "wie die Maschine ihn macht"
+
+msgid "Other sorts"
+msgstr "Andere Sorten"
+
+msgid "It's your turn!"
+msgstr "Du bist dran!"
+
+#, python-format
+msgid "Put your cup under the outlet: %(count)s × %(sort)s."
+msgstr "Stell deine Tasse unter den Auslauf: %(count)s × %(sort)s."
+
+#, python-format
+msgid "%(seconds)s s left to start - then it is the next one's turn."
+msgstr "Noch %(seconds)s s für Start - dann ist der Nächste dran."
+
+msgid "Waiting after you:"
+msgstr "Nach dir warten:"
+
+msgid "Before you:"
+msgstr "Vor dir:"
+
+msgid "at the machine"
+msgstr "an der Maschine"
+
+msgid "their turn"
+msgstr "ist dran"
+
+msgid "waiting"
+msgstr "wartet"
+
+msgid "phone"
+msgstr "Handy"
+
+msgid "kiosk"
+msgstr "Kiosk"
+
+msgid "You are next."
+msgstr "Du bist als Nächstes dran."
+
+msgid "The machine is being cleaned or descaled - you keep your place."
+msgstr "Die Maschine wird gereinigt oder entkalkt - dein Platz bleibt dir."
+
+msgid "The machine isn't connected right now - the line waits for it."
+msgstr ""
+"Die Maschine ist gerade nicht verbunden - die Warteschlange wartet auf sie."
+
+#, python-format
+msgid "%(count)s × %(sort)s booked - enjoy!"
+msgstr "%(count)s × %(sort)s gebucht - lass es dir schmecken!"
+
+msgid "Your turn is over - get in line again when you are at the machine."
+msgstr ""
+"Deine Zeit ist um - stell dich wieder an, wenn du an der Maschine bist."
+
+msgid "The machine didn't make it - nothing was booked."
+msgstr "Die Maschine hat es nicht gemacht - nichts wurde gebucht."
+
+msgid "Order another"
+msgstr "Noch einen bestellen"
+
+msgid ""
+"Ordering from the phone needs the coffee machine connected - try again in a "
+"moment."
+msgstr ""
+"Bestellen am Handy geht nur mit verbundener Kaffeemaschine - versuch es "
+"gleich noch einmal."
 
 msgid "My CoffeePy"
 msgstr "Mein CoffeePy"
@@ -2482,6 +3965,13 @@ msgstr ""
 "Neue Karte oder Ersatzkarte? Halte sie an den Kiosk, um sie hier zu "
 "verknüpfen."
 
+#, python-format
+msgid "Coffee %(n)s"
+msgstr "Kaffee %(n)s"
+
+msgid "Cups in a row"
+msgstr "Tassen hintereinander"
+
 msgid "Linked devices"
 msgstr "Verknüpfte Geräte"
 
@@ -2501,6 +3991,22 @@ msgstr "Abmelden"
 msgid "No linked devices."
 msgstr "Keine verknüpften Geräte."
 
+msgid "Please read the privacy notice"
+msgstr "Bitte lies den Datenschutzhinweis"
+
+msgid ""
+"Before you can pay or book anything here, confirm that you have read what "
+"this device records about you."
+msgstr ""
+"Bevor du hier bezahlen oder etwas buchen kannst, bestätige, dass du gelesen "
+"hast, was dieses Gerät über dich erfasst."
+
+msgid "Read and confirm"
+msgstr "Lesen und bestätigen"
+
+msgid "Order a coffee"
+msgstr "Kaffee bestellen"
+
 msgid "Total cups"
 msgstr "Tassen gesamt"
 
@@ -2511,11 +4017,18 @@ msgstr "Du schuldest %(owed)s€."
 msgid "Recent orders"
 msgstr "Letzte Bestellungen"
 
-msgid "Coffee"
-msgstr "Kaffee"
-
 msgid "Recent payments"
 msgstr "Letzte Zahlungen"
+
+msgid ""
+"Up to three coffees the way you like them - strength, water, several cups in "
+"a row. They appear first at the kiosk."
+msgstr ""
+"Bis zu drei Kaffees, wie du sie magst - Stärke, Wasser, mehrere Tassen "
+"hintereinander. Am Kiosk stehen sie ganz vorne."
+
+msgid "Set up my coffees"
+msgstr "Meine Kaffees einstellen"
 
 msgid "Your data"
 msgstr "Deine Daten"
@@ -2575,6 +4088,26 @@ msgstr ""
 "Dein Browser warnt vor dieser Seite? <a href=\"%(certificate_url)s\">Lade "
 "das Gerätezertifikat herunter</a> und installiere es einmal."
 
+msgid "What would you like?"
+msgstr "Was darf es sein?"
+
+msgid ""
+"You get in line with everyone at the kiosk. When it is your turn, put your "
+"cup under the outlet and tap Start - here or with your card at the kiosk."
+msgstr ""
+"Du stellst dich mit allen am Kiosk an. Wenn du dran bist, stell deine Tasse "
+"unter den Auslauf und tippe auf Start - hier oder mit deiner Karte am Kiosk."
+
+#, python-format
+msgid "My coffee %(n)s"
+msgstr "Mein Kaffee %(n)s"
+
+msgid "Get in line"
+msgstr "Anstellen"
+
+msgid "The machine makes none of the coffee sorts right now."
+msgstr "Die Maschine macht gerade keine der Kaffeesorten."
+
 #, python-format
 msgid "Current balance: <strong>%(balance)s€</strong>"
 msgstr "Aktueller Kontostand: <strong>%(balance)s€</strong>"
@@ -2603,8 +4136,42 @@ msgstr "Zahlung eintragen"
 msgid "Already paid? Log it here (cash or any method above)."
 msgstr "Schon bezahlt? Trag es hier ein (bar oder eine der Methoden oben)."
 
-msgid "Amount"
-msgstr "Betrag"
+msgid "Privacy"
+msgstr "Datenschutz"
+
+msgid "Open the documentation"
+msgstr "Dokumentation öffnen"
+
+#, python-format
+msgid "You confirmed this on %(date)s."
+msgstr "Du hast das am %(date)s bestätigt."
+
+msgid "Not now"
+msgstr "Jetzt nicht"
+
+msgid "Thank you! The purchase is booked and credited to you."
+msgstr "Danke! Der Einkauf ist gebucht und dir gutgeschrieben."
+
+msgid "Book a purchase"
+msgstr "Einkauf buchen"
+
+msgid ""
+"Bought something for everyone? What you paid for all of it is credited to "
+"your balance."
+msgstr ""
+"Etwas für alle gekauft? Was du insgesamt bezahlt hast, wird deinem Guthaben "
+"gutgeschrieben."
+
+msgid "Enter what you count; an empty field leaves the item as it is."
+msgstr ""
+"Trag ein, was du zählst; ein leeres Feld lässt den Artikel, wie er ist."
+
+#, python-format
+msgid "%(item)s (%(quantity)s %(unit)s expected)"
+msgstr "%(item)s (%(quantity)s %(unit)s erwartet)"
+
+msgid "Your purchases"
+msgstr "Deine Einkäufe"
 
 msgid "You vs the others"
 msgstr "Du im Vergleich"
@@ -2652,44 +4219,70 @@ msgstr "An welchem Wochentag"
 msgid "Which coffee"
 msgstr "Welcher Kaffee"
 
+msgid "Your data on this coffee machine"
+msgstr "Deine Daten an dieser Kaffeemaschine"
+
+msgid "What:"
+msgstr "Was:"
+
+msgid ""
+"your card number, the name you enter, what you order and when, what you pay "
+"and book."
+msgstr ""
+"deine Kartennummer, der Name, den du eingibst, was du wann bestellst, was du "
+"bezahlst und buchst."
+
+msgid "What for:"
+msgstr "Wozu:"
+
+msgid ""
+"only the coffee tally - who had what and who paid. The data is bound to this "
+"purpose and is used for nothing else."
+msgstr ""
+"nur für die Strichliste - wer was hatte und wer bezahlt hat. Die Daten sind "
+"zweckgebunden und werden für nichts anderes verwendet."
+
+#, python-format
+msgid ""
+"Switched on on this device and visible to everyone at the kiosk: %(boards)s."
+msgstr ""
+"Auf diesem Gerät eingeschaltet und für alle am Kiosk sichtbar: %(boards)s."
+
+msgid "Where:"
+msgstr "Wo:"
+
+msgid ""
+"only on this device and its backup stick - no cloud, nobody else gets it."
+msgstr ""
+"nur auf diesem Gerät und seinem Backup-Stick - keine Cloud, niemand sonst "
+"bekommt sie."
+
+msgid "Your rights:"
+msgstr "Deine Rechte:"
+
+msgid "the admin of this device"
+msgstr "den Admin dieses Geräts"
+
+#, python-format
+msgid ""
+"see your data under Pay or on your phone and download it from your phone; to "
+"correct or delete it, ask %(who)s."
+msgstr ""
+"deine Daten unter Bezahlen oder auf dem Handy ansehen und auf dem Handy "
+"herunterladen; zum Berichtigen oder Löschen wende dich an %(who)s."
+
+msgid "What exactly is stored, where and for how long is documented on GitHub:"
+msgstr ""
+"Was genau wo und wie lange gespeichert wird, ist auf GitHub dokumentiert:"
+
 msgid "CoffeePy is being updated. This page comes back on its own."
 msgstr ""
 "CoffeePy wird gerade aktualisiert. Diese Seite kommt von selbst wieder."
 
-#~ msgid "Reason"
-#~ msgstr "Begründung"
-
-#~ msgid "CCT"
-#~ msgstr "CCT"
-
-#~ msgid "CCM"
-#~ msgstr "CCM"
-
-#~ msgid "CC = Cups Count; T/M = Total/Month"
-#~ msgstr "CC = Tassenanzahl (Cups Count); T/M = gesamt/Monat"
-
-#~ msgid "Allow installing an older version than the installed one"
-#~ msgstr "Installation einer älteren Version als der installierten erlauben"
-
-#~ msgid ""
-#~ "Go back to the previous version? The data goes back to the state before "
-#~ "the last update."
-#~ msgstr ""
-#~ "Zur vorigen Version zurück? Die Daten gehen auf den Stand vor dem letzten "
-#~ "Update zurück."
+#, python-format
+#~ msgid "%(count)s cups"
+#~ msgstr "%(count)s Tassen"
 
 #, python-format
 #~ msgid "Back to %(version)s"
 #~ msgstr "Zurück zu %(version)s"
-
-#~ msgid "There is no previous version to go back to."
-#~ msgstr "Es gibt keine vorige Version, zu der man zurückkönnte."
-
-#~ msgid "Going back to the previous version - this takes a few minutes."
-#~ msgstr "Zurück zur vorigen Version – das dauert ein paar Minuten."
-
-#~ msgid "Pay &amp; Stats"
-#~ msgstr "Zahlen &amp; Statistik"
-
-#~ msgid "Nickname"
-#~ msgstr "Spitzname"

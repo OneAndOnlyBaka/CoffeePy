@@ -93,6 +93,13 @@ body.portal { user-select: auto; font-size: 16px; }
 
 .msg { padding: 10px 14px; border-radius: var(--radius); margin: 0 0 10px; background: var(--cream-dark); font-size: 0.95em; }
 .msg.error { background: #fbe4e2; color: var(--danger); }
+.msg.success { background: #e2f3e4; color: var(--success); }
+/* A GiroCode's transfer, to copy into the banking app (portal/pay.html). */
+.transfer { padding: 10px 14px; border-radius: var(--radius); margin: 0 0 10px; background: var(--cream-dark); }
+.transfer h3 { margin: 0 0 6px; font-size: 1em; }
+.transfer dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
+.transfer dt { color: var(--coffee-light); }
+.transfer dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; user-select: all; }
 
 /* Card/payment/device rows - a stacked list instead of a <table>, so nothing needs a
    fixed column width that can overflow a narrow screen. */
@@ -113,3 +120,21 @@ body.portal { user-select: auto; font-size: 16px; }
 .list-row-actions { flex-shrink: 0; }
 .list-row-actions form { margin: 0; }
 .list-row-actions button { min-height: 40px; padding: 6px 14px; font-size: 0.85em; }
+/* "My coffees": a radio or checkbox with its text beside it, not above it like .field. */
+.checkbox-field { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.checkbox-field input { width: 22px; height: 22px; }
+
+/* Ordering from the phone (portal/order.html): the choice as big radio rows, the turn card above it. */
+.choice-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 14px; }
+.choice { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: var(--radius);
+    background: var(--cream-dark); }
+.choice:has(:checked) { outline: 2px solid var(--success); }
+.choice span { display: flex; flex-direction: column; }
+.choice small, .turn-line small { color: var(--muted, #777); }
+.turn-card form { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.turn-called { outline: 3px solid var(--success); }
+.turn-left, .turn-number { font-weight: 600; }
+.turn-line { margin: 4px 0 0; padding-left: 22px; }
+
+/* The privacy notice's link to docs/PRIVACY.md: one long word to a phone, it ran out of the card. */
+.privacy-url { overflow-wrap: anywhere; }

@@ -84,6 +84,12 @@ if $NIGHT_CHECK >/dev/null 2>&1; then
     rm -f "$STATE/kiosk-restarted"
     exit 0
 fi
+# Just over: the session notices within seconds and starts the browser itself. night.json only changes when the
+# night does (dashboard/night.py) - the coffee machine switched on again ended one 4 s before this ran, and it
+# restarted the kiosk the session was about to start (2026-12-12).
+if [ -f "$STORAGE/night.json" ] && [ $((NOW - $(stat -c %Y "$STORAGE/night.json"))) -lt "$STALE" ]; then
+    exit 0
+fi
 # No heartbeat file at all: no kiosk browser has ever polled this stack - nothing to judge.
 [ -f "$STORAGE/kiosk-heartbeat" ] || exit 0
 age=$((NOW - $(stat -c %Y "$STORAGE/kiosk-heartbeat")))
@@ -93,7 +99,8 @@ if [ "$age" -lt "$STALE" ]; then
 fi
 # A browser younger than that is still starting - in the morning after the night, say, when
 # the last heartbeat is the evening's. The session's own loop restarts one that never loads.
-browser=$(pgrep -o -f "^/usr/lib/chromium/chromium" 2>/dev/null)
+# cog (kiosk/cog-session), or Chromium on a device that has no cog yet.
+browser=$(pgrep -n -x cog 2>/dev/null || pgrep -o -f "^/usr/lib/chromium/chromium" 2>/dev/null)
 if [ -n "$browser" ] && [ "$(ps -o etimes= -p "$browser" | tr -d ' ')" -lt "$STALE" ] 2>/dev/null; then
     exit 0
 fi

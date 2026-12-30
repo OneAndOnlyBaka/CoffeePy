@@ -1,0 +1,30 @@
+name: Dependabot auto-merge
+
+# Switches auto-merge on for Dependabot's patch and minor updates to develop. GitHub then merges
+# once the ruleset is satisfied - the four CI checks and the code owner's approval. A major (or a
+# group containing one) is left to be merged by hand.
+on:
+  pull_request:
+    branches: [develop]
+
+permissions: {}
+
+jobs:
+  auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # merging
+      pull-requests: write  # switching auto-merge on
+    steps:
+      - uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+        id: metadata
+
+      - name: Switch auto-merge on
+        if: >-
+          steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
+          steps.metadata.outputs.update-type == 'version-update:semver-minor'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --auto --merge "$PR_URL"

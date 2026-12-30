@@ -20,7 +20,10 @@ To run the PostgreSQL suite locally: `scripts/test.sh` (Docker or Podman).
 
 **Dependabot** ([`.github/dependabot.yml`](../.github/dependabot.yml)) opens weekly PRs for the
 Python packages, the base images, the compose images and the actions - each runs all of the
-above. A new Python minor version and a PostgreSQL major are left out on purpose: the first
+above. They go to `develop`; patch and minor updates get auto-merge switched on
+([`dependabot-auto-merge.yml`](../.github/workflows/dependabot-auto-merge.yml)), so GitHub merges them once the checks
+are green and the code owner has approved. Majors are merged by hand. GitHub reads `dependabot.yml` from `master` only,
+and opens security updates against `master` regardless. A new Python minor version and a PostgreSQL major are left out on purpose: the first
 needs Django's support, the second a dump and restore on every device.
 
 Worth switching on in the repository's settings (free for public repositories): secret
