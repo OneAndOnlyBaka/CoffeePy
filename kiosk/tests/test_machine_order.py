@@ -2,15 +2,16 @@
 without a card, the machine's ring and its modal - and the tally as it always was without one."""
 import time
 from decimal import Decimal
+from html.parser import HTMLParser
 from unittest import mock
 
 from django.conf import settings
 from django.test import Client, TestCase
 from django.urls import reverse
 
-from coffee import machine, privacy
+from coffee import care, machine, privacy
 from coffee.models import (
-    CoffeeSort, MachineDispense, MachineIncident, MachineProduct, Member, NfcReaderStatus, NfcScan, Order,
+    AuditLogEntry,     CoffeeSort, MachineDispense, MachineIncident, MachineProduct, Member, NfcReaderStatus, NfcScan, Order,
 )
 from dashboard.models import CoffeeMachine, KioskBoards
 
@@ -247,6 +248,27 @@ class MachineOrderTestCase(TestCase):
         CoffeeMachine.objects.filter(pk=1).update(driver="none")
         self.assertNotContains(self.panel(), "machine-btn")
 
+    def test_the_modals_buttons_carry_the_pages_csrf_token(self):
+        """The modal lives outside .kiosk-frame, whose hx-headers carry the token to everything inside it: its
+        buttons went without one, and "Beans refilled" and the care buttons were refused with a 403 on the
+        device (2026-12-26) - the test client above doesn't check csrf, so the test passed all along."""
+        client = Client(enforce_csrf_checks=True)
+        finder = _HeadersAbove("qr-modal-content")
+        finder.feed(client.get(reverse("kiosk:index")).content.decode())
+        self.assertIsNotNone(finder.headers, "nothing around the modal's content carries hx-headers")
+        token = finder.headers.split('"X-CSRFToken": "')[1].split('"')[0]
+        beans = machine.supplies()["beans"]
+        beans.used = beans.capacity
+        beans.save()
+        self.assertEqual(client.post(reverse("kiosk:machine_refill")).status_code, 403)
+        response = client.post(reverse("kiosk:machine_refill"), HTTP_X_CSRFTOKEN=token)
+        self.assertContains(response, "Beans refilled")
+        self.assertEqual(machine.supplies()["beans"].used, 0)
+        self.assertTrue(AuditLogEntry.objects.filter(action="machine.refill", target="beans", source="kiosk").exists())
+        self.assertTrue(care.start("Tom X."))
+        client.post(reverse("kiosk:machine_care_done"), HTTP_X_CSRFTOKEN=token)
+        self.assertFalse(machine.in_care())
+
     def test_the_thank_you_waits_for_what_the_machine_asks(self):
         dispense = self.start()
         self.done(dispense)
@@ -269,3 +291,23 @@ class MachineOrderTestCase(TestCase):
         self.assertEqual(response.content, self.panel().content)
         CoffeeMachine.objects.filter(pk=1).update(driver="none")
         self.assertEqual(KioskBoards.current().kiosk_views(), [])
+
+
+class _HeadersAbove(HTMLParser):
+    """The hx-headers htmx would send from inside the element with id `target`: the nearest enclosing one."""
+    VOID = {"img", "input", "br", "hr", "meta", "link", "source", "area", "col", "embed", "param", "track", "wbr"}
+
+    def __init__(self, target):
+        super().__init__()
+        self.target, self.stack, self.headers = target, [], None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if attrs.get("id") == self.target:
+            self.headers = next((h for h in reversed(self.stack + [attrs.get("hx-headers")]) if h), None)
+        if tag not in self.VOID:
+            self.stack.append(attrs.get("hx-headers"))
+
+    def handle_endtag(self, tag):
+        if tag not in self.VOID and self.stack:
+            self.stack.pop()
