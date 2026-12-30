@@ -55,6 +55,9 @@ ABSENT_SCAN_SECONDS = 15
 # machine removed from it, no scan running) - and the kiosk's machine stayed "not connected" all along.
 # The driver's own scans take up to SCAN_ATTEMPTS x SCAN_SECONDS (40 s), a connect up to three tries.
 CONNECT_TIMEOUT = 120.0
+# How long before the radio's trouble a machine must have been gone to stay "off" through it, and for how long
+# of that trouble: after it nobody knows, and the kiosk comes on (dashboard/night.py has the same number).
+RADIO_GRACE_SECONDS = 600
 
 
 def env_config() -> dict:
@@ -71,6 +74,8 @@ class Bridge:
         self.inbox = asyncio.Queue()
         self.wake = asyncio.Event()  # set by every message: the session's pause ends early
         self.absent = 0  # attempts in a row that found no machine at all
+        self.missing_since = None  # the first of them - published only while the last attempt said so too
+        self.radio_failing_since = None  # the first attempt in a row that failed otherwise
         self.config = env_config()
         self.config_changed = asyncio.Event()
         self.state = {"connected": False, "alerts": [], "blocking": [], "locked": False,
@@ -273,17 +278,31 @@ class Bridge:
             if isinstance(exc, TimeoutError):
                 exc = TimeoutError(f"no connection within {CONNECT_TIMEOUT:.0f} s")
             # Not found by a scan: switched off (by hand, or its own timer after an hour or two) - since when, for
-            # the kiosk's night (dashboard/night.py). Any other failure leaves it as it was: the machine is there.
-            missing = self.state.get("missing_since") or time.time() if getattr(exc, "missing", False) else None
+            # the kiosk's night (dashboard/night.py). Any other failure is the radio's, and says nothing about the
+            # machine: kept, so that an off machine is dark again at the next "not found" - but not published, so
+            # that a radio stuck for minutes doesn't put the kiosk out under a machine that is on (2026-12-26:
+            # one "not found", then BlueZ's "Operation already in progress" every minute, dark after five).
+            # A machine that was off long before the radio's trouble began stays off through its first minutes
+            # though: the kiosk came on at every hiccup of the Pi's radio, the machine off for hours (2026-12-29).
+            missing = getattr(exc, "missing", False)
+            now = time.time()
+            if missing:
+                self.missing_since = self.missing_since or now
+                self.radio_failing_since = None
+            else:
+                self.radio_failing_since = self.radio_failing_since or now
+                missing = bool(self.missing_since and self.missing_since < self.radio_failing_since - RADIO_GRACE_SECONDS
+                               and now - self.radio_failing_since < RADIO_GRACE_SECONDS)
             # force: published - "updated" anew - at every attempt, the app's sign that the bridge still looks
             # (its last will says "offline" just like a machine that isn't connected).
             self.publish_state(connected=False, error=str(exc), force=True,
-                               missing_since=missing if missing else self.state.get("missing_since"))
+                               missing_since=self.missing_since if missing else None)
             self.set_status("offline")
             raise
         try:
             about = await machine.about()
             from py_jura import machines as known  # noqa: PLC0415
+            self.missing_since = self.radio_failing_since = None
             self.publish_state(connected=True, ready=False, error="", missing_since=None, article=machine.article, firmware=about["firmware"],
                                bluefrog=about["bluefrog"], model=known.ARTICLE_NAMES.get(machine.article, ""))
             self.set_status("online")

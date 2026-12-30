@@ -66,8 +66,10 @@ All payloads JSON; `<prefix>` defaults to `coffeemachine`.
   "max", "step", "default"}, "temperature": {"options": [...], "default"}}`, each only where the product
   has it; `{}` for one that takes nothing (milk foam), missing for one without a definition.
 - `missing_since`: Unix time since which scans haven't found the machine at all - switched off, by hand or by its
-  own timer; `null` once connected again. Other failures (a stuck radio) leave it as it was. The app's kiosk night
-  can follow it (dashboard → System → Night rest).
+  own timer; `null` once connected again, and while the last attempt failed otherwise (a stuck radio says nothing
+  about the machine) - the next "not found" brings the first time back. A machine gone for ten minutes before
+  the radio's trouble began keeps its time through the first ten minutes of it. The app's kiosk night can follow it
+  (dashboard → System → Night rest).
 - `lost_at`: Unix time the connection last dropped, `null` while connected - and after the bridge started, when it
   never had one. The app's line for the machine waits for it from then on.
 - `ready`: the next brew can start - nothing being made and the machine says `coffee_ready` (the E6 ~30 s after a

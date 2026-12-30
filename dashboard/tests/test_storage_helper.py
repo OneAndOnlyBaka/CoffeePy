@@ -452,7 +452,7 @@ class StorageHelperTestCase(SimpleTestCase):
         self.assertTrue(self.helper.watch_onboard_bluetooth(1060))
         kernel.append((1065, "Bluetooth: hci0: BCM: Reading local name failed (-110)"))
         self.assertFalse(self.helper.watch_onboard_bluetooth(1090))  # in the pause: read later, not dropped
-        self.assertFalse(self.helper.watch_onboard_bluetooth(1300))
+        self.assertFalse(self.helper.watch_onboard_bluetooth(1060 + self.helper.BT_RESET_SECONDS - 1))
         self.assertTrue(self.helper.watch_onboard_bluetooth(1060 + self.helper.BT_RESET_SECONDS))
         self.assertIn("Reading local name failed (-110)", self.events_details("bluetooth.reset")[-1])
         # garbled frames alone are not stuck
@@ -493,6 +493,26 @@ class StorageHelperTestCase(SimpleTestCase):
         kernel.append((1010, "Bluetooth: hci0: command 0x200c tx timeout"))  # what comes after it still counts
         self.assertTrue(self.helper.watch_onboard_bluetooth(1020))
         self.assertIn("0x200c", self.events_details("bluetooth.reset")[0])
+
+    def test_a_chip_that_stays_stuck_is_left_off_longer(self):
+        """2026-12-26: six resets in a row with the chip off for 3 s failed, one with 20 s brought it back."""
+        (self.adapters / "hci0").mkdir(parents=True)
+        self.addresses["hci0"] = bytes(6)
+        kernel = [(950, "Bluetooth: hci0: command 0x0c14 tx timeout")]
+        self.watch_with(kernel)
+        step = self.helper.BT_RESET_SECONDS
+        for n in range(4):
+            kernel.append((1000 + n * step - 1, "Bluetooth: hci0: BCM: Reading local name failed (-110)"))
+            self.assertTrue(self.helper.watch_onboard_bluetooth(1000 + n * step))
+        offs = [c.args[0] for c in self.helper.time.sleep.call_args_list]
+        self.assertEqual(offs, [3, 20, 30, 30])
+        self.addresses["hci0"] = bytes.fromhex("e36fdceb27b8")  # back
+        self.assertFalse(self.helper.watch_onboard_bluetooth(1000 + 4 * step))
+        self.assertNotIn("failed_resets", self.helper.bluetooth)
+        self.addresses["hci0"] = bytes(6)
+        kernel.append((1000 + 5 * step - 1, "Bluetooth: hci0: command 0x0406 tx timeout"))
+        self.assertTrue(self.helper.watch_onboard_bluetooth(1000 + 5 * step))
+        self.assertEqual(self.helper.time.sleep.call_args.args[0], 3)  # a new trouble starts short again
 
     def test_an_adapter_without_an_address_is_none(self):
         (self.adapters / "hci0").mkdir(parents=True)

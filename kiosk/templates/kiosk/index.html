@@ -83,8 +83,9 @@ and each swap of a differing panel risks Chromium's renderer crash (CLAUDE.md).
     <img src="{% static 'kiosk/img/ranking/pillory.gif' %}" alt="">
     <img src="{% static 'kiosk/img/ranking/pillory_empty.gif' %}" alt="">
 </div>
-<!-- Lives outside #panel so the 500ms poll never touches it while it's open. -->
-<div id="qr-modal" class="modal-overlay"
+<!-- Lives outside #panel so the 500ms poll never touches it while it's open - and outside .kiosk-frame, so it
+     carries the csrf token itself: without it the machine modal's buttons were refused with a 403. -->
+<div id="qr-modal" class="modal-overlay" hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
      hx-on:click="if (event.target === event.currentTarget) event.currentTarget.classList.remove('open')">
     <div id="qr-modal-content"></div>
 </div>

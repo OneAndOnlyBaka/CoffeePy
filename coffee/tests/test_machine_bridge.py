@@ -419,7 +419,25 @@ class ConnectTimeoutTestCase(SimpleTestCase):
             asyncio.run(machine.session(module))
         self.assertEqual(machine.state["missing_since"], 1000.0)  # still since the first time
         outcome["exc"] = RuntimeError("Operation already in progress")  # the radio, not the machine
-        with self.assertRaises(RuntimeError):
+        with mock.patch.object(bridge.time, "time", return_value=1500.0), self.assertRaises(RuntimeError):
+            asyncio.run(machine.session(module))
+        self.assertIsNone(machine.state["missing_since"])  # says nothing about the machine: the kiosk stays on
+        outcome["exc"] = Gone("F4:57:52:42:0C:04 not found")
+        with mock.patch.object(bridge.time, "time", return_value=3000.0), self.assertRaises(Gone):
+            asyncio.run(machine.session(module))
+        self.assertEqual(machine.state["missing_since"], 1000.0)  # not found again: off since the first time
+        # Off for long when the radio's trouble begins: still off through its first minutes, then nobody knows
+        outcome["exc"] = RuntimeError("No Bluetooth adapters found.")
+        for at, said in ((9000.0, 1000.0), (9000.0 + bridge.RADIO_GRACE_SECONDS - 1, 1000.0),
+                         (9000.0 + bridge.RADIO_GRACE_SECONDS, None)):
+            with mock.patch.object(bridge.time, "time", return_value=at), self.assertRaises(RuntimeError):
+                asyncio.run(machine.session(module))
+            self.assertEqual(machine.state["missing_since"], said)
+        outcome["exc"] = Gone("F4:57:52:42:0C:04 not found")
+        with mock.patch.object(bridge.time, "time", return_value=9700.0), self.assertRaises(Gone):
+            asyncio.run(machine.session(module))
+        outcome["exc"] = RuntimeError("Operation already in progress")  # new trouble: its minutes count anew
+        with mock.patch.object(bridge.time, "time", return_value=9800.0), self.assertRaises(RuntimeError):
             asyncio.run(machine.session(module))
         self.assertEqual(machine.state["missing_since"], 1000.0)
 

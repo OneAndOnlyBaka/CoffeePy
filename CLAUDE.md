@@ -117,6 +117,19 @@ immediately. Consequences, all of which have already caused bugs:
   and the countdowns are a fixed `data-deadline` that `static/kiosk/countdown.js` counts down.
   `kiosk/tests/test_stable_panel.py` guards order, pay and settings. Still never key anything on
   "the panel HTML changed" - it also changes with every tap.
+- **A poll's answer that a tap has overtaken is dropped** (`panel_stable_swap.js`, `panel_scroll.js`): the tap
+  sets `data-tap-pending` on `#panel`, no poll is sent while it waits, and one already under way is not swapped
+  in - it showed the screen before the tap for a moment (buttons flashing during a brew).
+- **The wait screen is rendered once and handed out for `KIOSK_WAIT_CACHE_SECONDS`** (`kiosk.views._render_panel`,
+  per mode and language, per worker): 460 ms of server time a poll became about 75 on the Pi 3. Only while
+  nothing else is going on (`_only_waiting`); the card tap, the line and the brew are still looked at on every
+  poll, so only what stands around the screen (reader, machine state) may show up to that much later. Off in
+  tests, so each poll there is its own render.
+- **cog draws the whole screen anew for every frame of anything that moves**, about 1-1.5% of a core per frame
+  a second (Pi 3, 2026-12-30): the wait GIF's 12 a second cost 20%, the clock's one 9% - and the red device
+  alarm, a smooth fade at 60, cost 29% for as long as it was up. Hence its `steps()`. Count frames before
+  adding anything that moves to a screen that stays up. An own layer for the GIF (`will-change`) saved 8-10
+  points and was left out: layers are what Chromium crashed tearing down.
 - **The QR modal lives outside `#panel`** so the poll can't wipe it mid-scan - so nothing
   removes it either. `panel.html` renders `data-panel-key="<state>:<uid>"` and
   `panel_modal.js` closes the modal when that changes (auto-logout, next member's card).
@@ -436,7 +449,10 @@ mind before changing it:
   the bridge keeps saying so (`BRIDGE_FRESH_SECONDS`), dark after `MACHINE_OFF_SECONDS`; the listener writes
   night.json the moment it changes, and the session asks every 10 s while dark (the bridge looks for a machine that is
   gone with short scans every `ABSENT_PAUSE`: the radio sticks at scan starts) - measured 16-22 s from the
-  machine back to the kiosk. The watchdog leaves the kiosk alone then, and also a browser
+  machine back to the kiosk. Trouble with the radio is not the machine coming back: a machine gone ten minutes
+  before it began stays "off" through the first ten minutes of it (`RADIO_GRACE_SECONDS` in the bridge), and a
+  Bluetooth reset by the storage helper only moves `machine_off_since` once a second one in a row failed
+  (`RADIO_DEAF_SECONDS`, `failed_resets`) - each reset used to light the kiosk for five minutes, at night too. The watchdog leaves the kiosk alone then, and also a browser
   younger than its stale limit (the morning's, with the evening's heartbeat). Taps at night are
   never booked: `kiosk.views.index` starts every page load at the newest scan. Measured on the
   Pi with Chromium: dark within 4s of the night's start, polling 28s after the morning's.
