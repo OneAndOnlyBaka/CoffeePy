@@ -158,6 +158,23 @@ class NightSettingTestCase(TestCase):
         self.assertTrue(NightPolicy.current().follow_machine)
         self.assertEqual((self.schedule()["machine_off_since"], self.schedule()["machine_off_after"]), (1795426800.0, 300))
         self.assertTrue(AuditLogEntry.objects.filter(action="night.update", details="with the coffee machine").exists())
+        # The host bound the Pi's radio again later: off counts from then on - scans before it heard nothing.
+        (self.root / "status.json").write_text(json.dumps({"updated": clock.time(),
+                                                           "bluetooth": {"reset_at": 1795427000.0}}))
+        night.write_file()
+        self.assertEqual(self.schedule()["machine_off_since"], 1795427000.0)
+        (self.root / "status.json").write_text(json.dumps({"updated": clock.time(),
+                                                           "bluetooth": {"reset_at": 1795420000.0}}))
+        night.write_file()  # an older reset changes nothing
+        self.assertEqual(self.schedule()["machine_off_since"], 1795426800.0)
+        (self.root / "status.json").write_text(json.dumps({"updated": clock.time(),
+                                                           "bluetooth": {"reset_at": 1795430000.0, "failed_resets": 1}}))
+        night.write_file()  # nor one long after the machine went: it was off while the radio still heard
+        self.assertEqual(self.schedule()["machine_off_since"], 1795426800.0)
+        (self.root / "status.json").write_text(json.dumps({"updated": clock.time(),
+                                                           "bluetooth": {"reset_at": 1795430000.0, "failed_resets": 2}}))
+        night.write_file()  # a reset that didn't help: deaf for who knows how long
+        self.assertEqual(self.schedule()["machine_off_since"], 1795430000.0)
         machine.store({"state": {"connected": False, "missing_since": 1795426800.0,
                                  "updated": clock.time() - night.BRIDGE_FRESH_SECONDS - 1}})
         night.write_file()  # the bridge stopped saying so - gone itself, maybe: never dark for it

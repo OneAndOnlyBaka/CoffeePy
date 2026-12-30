@@ -52,11 +52,14 @@ MACHINE_OFF_SECONDS = 300
 # The bridge says "not found" anew at every attempt (~every 100 s): older than this, it may be gone itself -
 # a dead bridge must not keep the kiosk dark, so its word counts only while it is fresh.
 BRIDGE_FRESH_SECONDS = 600
+# How long before the host's reset of the radio its scans may have heard nothing (the bridge's RADIO_GRACE_SECONDS).
+RADIO_DEAF_SECONDS = 600
 
 
 def machine_off_since(policy: NightPolicy) -> float | None:
     """Since when the bridge has looked for the machine and not found it (its state's missing_since) - only
     with follow_machine on, a machine set up, and a bridge that is there to say so."""
+    from coffee import backups  # noqa: PLC0415
     from coffee.models import MachineStatus  # noqa: PLC0415 - coffee imports dashboard's models
 
     from .models import CoffeeMachine  # noqa: PLC0415
@@ -65,7 +68,17 @@ def machine_off_since(policy: NightPolicy) -> float | None:
         return None
     state = MachineStatus.current().state or {}
     since, updated = state.get("missing_since"), float(state.get("updated") or 0)
-    return float(since) if since and clock.time() - updated < BRIDGE_FRESH_SECONDS else None
+    if not since or clock.time() - updated >= BRIDGE_FRESH_SECONDS:
+        return None
+    # The host bound the Pi's own radio again (install/storage_helper.py): scans shortly before that heard nothing,
+    # the machine was maybe on all along - it counts as off from then on, not from the first "not found". Not a
+    # machine that was gone long before: the kiosk came on for five minutes at every reset, the machine off for
+    # hours (2026-12-29) - unless the reset didn't help, and the radio has been deaf for nobody knows how long.
+    bluetooth = backups.storage_status().get("bluetooth") or {}
+    since, reset_at = float(since), float(bluetooth.get("reset_at") or 0)
+    if since < reset_at - RADIO_DEAF_SECONDS and int(bluetooth.get("failed_resets") or 0) < 2:
+        return since
+    return max(since, reset_at)
 
 
 def schedule(policy: NightPolicy | None = None) -> dict:
