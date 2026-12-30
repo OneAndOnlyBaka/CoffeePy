@@ -530,7 +530,10 @@ fieldset.field legend { padding: 0; margin-bottom: 8px; }
    circle that pulses, so it is noticed from across the room - and only then. */
 /* Red, blinking, left of the language button: backups stopped, or the RTC is faulty. */
 .device-alarms { position: absolute; top: 16px; right: 152px; display: flex; flex-direction: row-reverse; gap: 12px; }
-.device-alarm { position: static; background: var(--danger); animation: device-alarm 1.2s ease-in-out infinite; }
+/* In eight steps, not a smooth fade: cog draws the whole screen anew for every frame of an animation, and at
+   60 a second this one sign cost 29% of a core on the Pi 3 for as long as it was up - with the steps 8%
+   (2026-12-30). */
+.device-alarm { position: static; background: var(--danger); animation: device-alarm 1.2s steps(4, jump-none) infinite; }
 @keyframes device-alarm { 50% { opacity: 0.35; } }
 /* Not a fault but a task for the admin (departed members to review): amber, and steady. */
 .device-alarm.admin-task { background: var(--accent); animation: none; }
@@ -591,7 +594,7 @@ fieldset.field legend { padding: 0; margin-bottom: 8px; }
 .machine-btn .icon { width: 28px; height: 28px; }
 .machine-btn.machine-ok { border-color: var(--success); }
 .machine-btn.machine-warn, .machine-btn.machine-care { border-color: var(--accent); }
-.machine-btn.machine-blocked { border-color: var(--danger); animation: device-alarm 1.2s ease-in-out infinite; }
+.machine-btn.machine-blocked { border-color: var(--danger); animation: device-alarm 1.2s steps(4, jump-none) infinite; }
 .machine-btn.machine-off { border-color: #9a9a9a; color: #9a9a9a; }
 .machine-card { text-align: left; }
 .machine-card h1 { margin-top: 0; }

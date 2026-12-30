@@ -4,6 +4,7 @@ Django settings for the CoffeePy project.
 
 import json
 import os
+import sys
 import tempfile
 from pathlib import Path
 
@@ -174,6 +175,13 @@ IMPORT_STATUS_FILE = Path(os.environ.get("IMPORT_STATUS_FILE", Path(tempfile.get
 # reasoning puts its progress in a file.
 USB_DIR = Path(os.environ.get("USB_DIR", BASE_DIR / "data" / "usb"))
 STORAGE_DIR = Path(os.environ.get("STORAGE_DIR", BASE_DIR / "data" / "storage"))
+
+# The kiosk asks for its screen twice a second, and nearly always it is the "apply your card" screen, unchanged:
+# rendered once and handed out for this long (kiosk.views._render_panel) - on the Pi 3 that render took 0.45 s of
+# the 0.5 s, the device ran at 80 degrees and short of power for it (2026-12-30). A card tap is never held back,
+# only what the screen shows around it: the reader's or the machine's state arrive that much later. Tests look
+# at every poll's own render.
+KIOSK_WAIT_CACHE_SECONDS = 0 if sys.argv[1:2] == ["test"] else 2
 # The device's .env, read-only - a backup carries it (docker-compose.yml mounts it).
 COFFEEPY_ENV_FILE = Path(os.environ.get("COFFEEPY_ENV_FILE", BASE_DIR / ".env"))
 RESTORE_STATUS_FILE = Path(os.environ.get("RESTORE_STATUS_FILE", Path(tempfile.gettempdir()) / "coffeepy-restore.json"))

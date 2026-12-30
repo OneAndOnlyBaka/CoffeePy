@@ -1055,6 +1055,14 @@ def _render_panel(request):
     # rendering so the panel reflects the *new* state, not the one at request start.
     mode = request.session.get("mode", mode)
     ctx["mode"] = mode
+    # Nothing but the wait screen, as nearly every poll is: the one rendered a moment ago (settings.py)
+    hold = settings.KIOSK_WAIT_CACHE_SECONDS
+    waiting = bool(hold) and ctx.get("state") is None and _only_waiting(request)
+    wait_key = (mode, translation.get_language())
+    if waiting:
+        rendered_at, html = _wait_rendered.get(wait_key, (0.0, ""))
+        if time.monotonic() - rendered_at < hold:
+            return HttpResponse(html)
     ctx["ranking_views"] = _ranking_views(request)
     ctx["inventory_on"] = _inventory_on(request)
     if ctx.get("state") is None:
@@ -1076,7 +1084,23 @@ def _render_panel(request):
     if ctx["state"] == "wait_for_card":
         ctx["wait_variants"] = _wait_variants(request, ctx)
 
-    return render(request, "kiosk/panel.html", ctx)
+    response = render(request, "kiosk/panel.html", ctx)
+    if waiting and ctx["state"] == "wait_for_card":
+        _wait_rendered[wait_key] = (time.monotonic(), response.content.decode())
+    return response
+
+
+# Per mode and language: when, and the panel's HTML. Per process - each worker renders its own, the same bytes.
+_wait_rendered = {}
+
+
+def _only_waiting(request):
+    """Whether this poll's session is on nothing of its own - no member, no brew, no line for the machine, no
+    thank-you or "Saved" still showing - so that what it gets is the wait screen everyone gets."""
+    session = request.session
+    return not (session.get("logged_in") or session.get("brew") or request.line
+                or session.get("thank_you_until") is not None
+                or session.get("settings_saved_until", 0) > time.time())
 
 
 def _qr_svg(data):
