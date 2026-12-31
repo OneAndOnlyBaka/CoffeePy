@@ -8,11 +8,12 @@ through files in data/storage/, which both see:
   status.json        written here every few seconds: the USB disks plugged in, which of
                      them is this device's backup stick, free space, the last request
   requests/*.json    written by the dashboard: format a disk as this device's stick,
-                     adopt another device's stick, eject, apply restored settings, switch
+                     adopt another device's stick, eject, forget the own one, apply restored settings, switch
                      SSH or Bluetooth on or off, restart - processed here, then deleted
   device-id          this device's identity, created here once; the stick carries it
   stick.json         the one stick this device backs up to - set when a stick is set up
-                     (formatted or adopted); setting up another one forgets the old one
+                     (formatted or adopted); setting up another one forgets the old one,
+                     and the dashboard can have it forgotten without a new one
   bluetooth.json     whether the coffee machine needs the host's Bluetooth, and from which
                      radio - read by the installer too, which would switch it off again
 
@@ -620,6 +621,18 @@ def do_eject(request, disks, mount_table):
     return "ejected"
 
 
+def do_forget(request, disks, mount_table):
+    """No more backups to a stick, plugged in or not. What is on it stays: from now on it counts as an
+    earlier stick of this device, mounted read-only and free to be adopted again."""
+    if configured_stick() is None:
+        raise RuntimeError("No backup stick is set up.")
+    if str(OWN) in mount_table:
+        run("sync")
+        run("umount", str(OWN))
+    (STORAGE_DIR / "stick.json").unlink(missing_ok=True)
+    return "forgotten"
+
+
 def handle_requests(disks, mount_table, our_id, last):
     for path in sorted(REQUESTS_DIR.glob("*.json")):
         try:
@@ -650,6 +663,8 @@ def handle_requests(disks, mount_table, our_id, last):
                 outcome = do_adopt(request, disks, mount_table, our_id)
             elif action == "eject":
                 outcome = do_eject(request, disks, mount_table)
+            elif action == "forget":
+                outcome = do_forget(request, disks, mount_table)
             elif action == "apply_settings":
                 outcome = do_apply_settings(request)
             else:

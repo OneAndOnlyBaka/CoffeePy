@@ -312,9 +312,10 @@ scrolled list crashed Chromium, CLAUDE.md); the same bytes on every poll until i
             </fieldset>
         </div>
         <div class="action-row panel-footer crowded">
-            <button type="button" class="btn secondary" title="{% translate "Link this phone" %}"
+            {% comment %}A new card has no member yet to link a phone to: its name is saved first.{% endcomment %}
+            {% if not is_new_user %}<button type="button" class="btn secondary" title="{% translate "Link this phone" %}"
                     hx-get="{% url 'kiosk:link_phone_popup' %}" hx-target="#qr-modal-content" hx-swap="innerHTML"
-                    hx-on:click="document.getElementById('qr-modal').classList.add('open')">{% include "icons/phone.svg" %} {% translate "Link this phone" %}</button>
+                    hx-on:click="document.getElementById('qr-modal').classList.add('open')">{% include "icons/phone.svg" %} {% translate "Link this phone" %}</button>{% endif %}
             {% if not is_new_user and not name_required %}<button type="button" class="btn secondary"
                     hx-post="{% url 'kiosk:slots_open' %}" hx-target="#panel" hx-swap="innerHTML">{% include "icons/cup.svg" %} {% translate "My coffees" %}</button>{% endif %}
             {% if deadline_ms %}{% blocktranslate trimmed with seconds="{s}" asvar countdown_text %}Automatic logout in {{ seconds }}s{% endblocktranslate %}<span class="countdown" data-deadline="{{ deadline_ms|unlocalize }}" data-touch-seconds="{{ touch_seconds|unlocalize }}" data-text="{{ countdown_text|force_escape }}"></span>{% endif %}

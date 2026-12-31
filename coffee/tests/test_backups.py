@@ -146,6 +146,11 @@ class HealthTestCase(FakeDevice, TestCase):
     def test_states(self):
         (self.storage / "status.json").write_text(json.dumps({"updated": time.time() - 3600}))
         self.assertEqual(backups.health()["state"], "helper")
+        self.assertFalse(backups.health()["disturbed"])  # no stick set up: there is no backup to miss
+        (self.storage / "stick.json").write_text(json.dumps({"stick_id": "stick-1"}))
+        self.assertEqual(backups.health()["state"], "helper")
+        self.assertTrue(backups.health()["disturbed"])
+        (self.storage / "stick.json").unlink()
         self.helper_alive()
         self.assertEqual(backups.health()["state"], "none")
         self.assertFalse(backups.health()["disturbed"])

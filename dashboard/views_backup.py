@@ -115,7 +115,7 @@ def usb_setup(request):
 @require_POST
 def usb_action(request):
     action = request.POST.get("action")
-    if action not in ("adopt", "eject"):
+    if action not in ("adopt", "eject", "forget"):
         raise Http404
     backups.storage_request(action, requested_by=request.user.get_username())
     audit.log(request, f"backup.stick_{action}")

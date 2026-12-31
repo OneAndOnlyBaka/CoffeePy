@@ -1050,6 +1050,30 @@ msgstr ""
 msgid "Set up as backup stick"
 msgstr "Als Backup-Stick einrichten"
 
+msgid "Stop backing up to this stick"
+msgstr "Backups auf diesen Stick beenden"
+
+#, python-format
+msgid ""
+"This device then has no backup stick any more (%(model)s, serial "
+"%(serial)s), and the kiosk stops warning that it is missing. The backups on "
+"the stick stay, and it can be used for this device again later."
+msgstr ""
+"Dieses Gerät hat dann keinen Backup-Stick mehr (%(model)s, Seriennummer "
+"%(serial)s), und der Kiosk warnt nicht mehr, dass er fehlt. Die Backups auf "
+"dem Stick bleiben, und du kannst ihn später wieder für dieses Gerät "
+"verwenden."
+
+msgid ""
+"Stop the automatic backups? Until a stick is set up again, nothing is backed "
+"up."
+msgstr ""
+"Automatische Backups beenden? Bis wieder ein Stick eingerichtet ist, wird "
+"nichts gesichert."
+
+msgid "Forget this stick"
+msgstr "Diesen Stick vergessen"
+
 msgid "When and what is kept"
 msgstr "Wann gesichert und was aufbewahrt wird"
 
