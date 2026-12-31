@@ -495,9 +495,9 @@ bezahlen – den GiroCode scannst du mit deiner Banking-App.
 ![Einstellungen – Karte auflegen](pictures/manual/de/kiosk-wait-settings.png)
 
 Hier änderst du **Namen** und **Lieblingskaffee** und tippst **Speichern**: Das meldet dich ab, und der
-Bildschirm zeigt kurz *Gespeichert*. Getippt wird
-direkt oder über **Tastatur** mit der Bildschirmtastatur – sie hat auch Umlaute, ß, Bindestrich
-und Punkt. Der Lieblingskaffee ist eine Kachel pro Sorte – bei mehr als 12 Sorten so gruppiert wie
+Bildschirm zeigt kurz *Gespeichert*. Tippst du
+ins Feld oder auf **Tastatur** daneben, öffnet sich die Bildschirmtastatur – mit Umlauten, ß, Bindestrich
+und Punkt. **Fertig** übernimmt den Text, **Abbrechen** lässt das Feld, wie es war. Der Lieblingskaffee ist eine Kachel pro Sorte – bei mehr als 12 Sorten so gruppiert wie
 beim **Bestellen**.
 
 Der Name ist **Vorname und erster Buchstabe des Nachnamens**, z. B. *Anna B.*, oder ein
@@ -516,7 +516,7 @@ Namen nur die Form (*Anna B* ohne Punkt), korrigiert der Kiosk ihn ohne Nachfrag
 ![Bildschirmtastatur](pictures/manual/de/kiosk-keyboard.png)
 
 Eine Karte, die der Kiosk noch nicht kennt, landet automatisch hier: Mit dem Speichern ist das
-neue Mitglied angelegt.
+neue Mitglied angelegt. Das Handy verknüpfst du danach: Leg die Karte unter **Einstellungen** noch einmal auf.
 
 ![Neue Karte](pictures/manual/de/kiosk-new-card.png)
 
@@ -537,7 +537,7 @@ eine Zahlung.
 ![Einkauf – Karte auflegen](pictures/manual/de/kiosk-wait-purchase.png)
 
 Nach dem Auflegen tippst du an, was du gekauft hast, trägst **Menge** und
-**Bezahlter Gesamtpreis (€)** ein – direkt oder über die Bildschirmtastatur neben dem Feld – und
+**Bezahlter Gesamtpreis (€)** ein – ein Tipp ins Feld öffnet die Bildschirmtastatur – und
 tippst **Einkauf buchen**. Der Gesamtpreis ist, was du für alles zusammen bezahlt hast, nicht der
 Preis pro Einheit: zwei Packungen Milch zu je 1,20 € sind Menge 2 und 2,40 €. Der Kiosk bestätigt,
 was gebucht wurde, mit dem neuen Kontostand. Zur Auswahl steht, was der Admin
@@ -1151,6 +1151,8 @@ Alles rund um den Backup-Stick (wie er funktioniert, steht unter [Backups](#back
 - **USB-Sticks** – ein Stick, der noch nicht eingerichtet ist: **Als Backup-Stick einrichten**.
   Ein früherer Stick dieses Geräts oder der eines anderen CoffeePy lässt sich lesen und mit
   **Für dieses Gerät nutzen** übernehmen.
+- **Backups auf diesen Stick beenden** – nur, wenn ein Stick eingerichtet ist, auch wenn er gerade
+  nicht steckt: **Diesen Stick vergessen** schaltet die automatischen Backups ab.
 - **Wann gesichert und was aufbewahrt wird** – wie oft (alle 15 Minuten bis einmal am Tag) und
   wie viele Backups bleiben: die neuesten, dann eines pro Tag, Woche und Monat.
 - **Backup wiederherstellen** – vom Stick oder **Aus einer Datei wiederherstellen**.
@@ -1253,6 +1255,9 @@ weist darauf hin.
   **gleichen** Stick wieder ein, geht alles weiter wie gewohnt.
 - **Neuer Stick?** Er muss eingerichtet werden wie der erste. Der alte wird dabei vergessen: Das
   Gerät liest ihn noch, schreibt aber nie wieder darauf.
+- **Keine Backups mehr, oder der Stick ist verloren?** Unter **Backup** auf **Diesen Stick vergessen**
+  tippen. Ab dann wird nichts mehr automatisch gesichert, und der Kiosk warnt nicht mehr. Die Backups auf
+  dem Stick bleiben; mit **Für dieses Gerät nutzen** übernimmst du ihn später wieder.
 - **Wiederherstellen** steht unter [Backup](#backup). Eine Wiederherstellung ersetzt auch die
   Anmeldungen am Dashboard – eventuell musst du dich danach neu anmelden.
 
@@ -1471,7 +1476,7 @@ der Kiosk mit dem **DE/EN**-Knopf, Handys und PCs oben rechts im Portal und im D
 | Nach **Jetzt bestellen** kommt kein Tassen-Bildschirm, sondern *Du bist angestellt*. | Die Maschine ist belegt, oder jemand steht vor dir in der Warteschlange. Bist du dran, leg die Karte wieder auf. |
 | *Deine Zeit ist um* | Die 60 Sekunden für **Start** sind abgelaufen, es wurde nichts gebucht. Einfach neu bestellen. |
 | Eine Karte wird nicht erkannt. | Karte flach und ruhig auflegen; eine Karte, die als ausgeschieden markiert ist, wird abgewiesen. |
-| Rotes **Datenbank**-Zeichen am Kiosk | Backups laufen nicht: den Backup-Stick wieder einstecken, oder im Dashboard unter **Backup** nach dem Fehler sehen. |
+| Rotes **Datenbank**-Zeichen am Kiosk | Backups laufen nicht: den Backup-Stick wieder einstecken, oder im Dashboard unter **Backup** nach dem Fehler sehen. Gibt es den Stick nicht mehr, dort **Diesen Stick vergessen**. |
 | Rotes **Uhr**-Zeichen am Kiosk, oder die Uhrzeit stimmt nicht | Steht auf der Übersicht eine Zeile *Uhrzeit – korrigiert*, ging die Uhr zurück und wurde vorgestellt: unter **Systemzeit** prüfen und stellen oder bestätigen. Sonst sagt die Zeile *Uhrenmodul (RTC)*, warum. *Nicht gefunden* / *Antwortet nicht*: Modul und Verkabelung prüfen. *Hatte die Uhrzeit verloren*: Batterie (CR2032) tauschen, dann unter **Systemzeit** die Zeit korrigieren – das Zeichen verschwindet, sobald das Modul die Zeit über einen Neustart gehalten hat. |
 | Nach dem Einschalten zeigt der Kiosk die Uhrzeit, zu der das Gerät ausgeschaltet wurde (z. B. morgens die vom Vorabend), oder sie geht nach jedem Stromausfall um die Dauer des Ausfalls nach. | Die **Batterie des Uhrenmoduls ist leer**. Eine fast leere CR2032 (unter etwa 2,3 V) hält noch die Uhrzeit fest, lässt die Uhr aber ohne Strom stehen – das Modul meldet dann keinen Fehler, und ohne Internet kann das Gerät es nicht bemerken. Batterie tauschen, dann unter **Systemzeit** die Zeit stellen. |
 | „Wir sind gleich wieder da“ geht nicht weg. | Läuft gerade ein Update oder eine Wiederherstellung? Den Fortschritt zeigt das Dashboard unter **Update** bzw. **Backup**. Ein Status, der älter als zwei Stunden ist, wird ignoriert; im Zweifel das Gerät neu starten. |
