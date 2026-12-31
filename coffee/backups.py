@@ -115,7 +115,7 @@ def foreign_backup_dir() -> Path | None:
 
 
 def storage_request(action: str, **fields) -> str:
-    """Asks the host's storage helper to do something (format, adopt, eject a stick, apply
+    """Asks the host's storage helper to do something (format, adopt, eject, forget a stick, apply
     settings); its outcome appears in storage_status()["request"] under the returned id."""
     request_id = uuid.uuid4().hex
     directory = settings.STORAGE_DIR / "requests"
@@ -248,7 +248,8 @@ def health() -> dict:
       stale     plugged in, but no backup for much longer than the interval
       helper    the host's storage service is down
       none      no stick was ever set up
-    `disturbed` is what the kiosk's warning light goes by: everything but ok and none."""
+    `disturbed` is what the kiosk's warning light goes by: everything but ok and none -
+    and nothing at all without a stick set up, where a storage service that is down stops no backup."""
     from coffee.models import BackupSettings
 
     status = read_backup_status()
@@ -267,7 +268,7 @@ def health() -> dict:
         state = "stale"
     else:
         state = "ok"
-    return {**info, "state": state, "disturbed": state not in ("ok", "none")}
+    return {**info, "state": state, "disturbed": info["configured"] is not None and state not in ("ok", "none")}
 
 
 # --- pg_dump / pg_restore -----------------------------------------------------------------

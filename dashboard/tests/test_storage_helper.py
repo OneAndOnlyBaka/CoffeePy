@@ -267,6 +267,26 @@ class StorageHelperTestCase(SimpleTestCase):
         status = self.request("eject")
         self.assertIn("No stick is mounted", status["request"]["message"])
 
+    def test_a_forgotten_stick_is_only_an_earlier_one(self):
+        self.set_up()
+        (self.helper.OWN / "backups" / "a.backup").write_text("x")
+        status = self.request("forget", requested_by="boss")
+        self.assertEqual((status["request"]["state"], status["configured"], status["own"]), ("done", None, None))
+        self.assertFalse((self.storage / "stick.json").exists())
+        self.assertIn("backup.stick_forget", self.events())
+        self.assertEqual(status["foreign"]["volume"], "/dev/sda1")  # read-only, its backups still there
+        self.assertTrue((self.helper.FOREIGN / "backups" / "a.backup").exists())
+        self.assertEqual(self.request("adopt")["own"]["volume"], "/dev/sda1")  # and it can be taken back
+
+    def test_a_missing_stick_can_be_forgotten_once(self):
+        self.set_up()
+        self.host.pull("/dev/sda")
+        self.assertIsNotNone(self.cycle()["configured"])
+        status = self.request("forget")
+        self.assertEqual((status["request"]["state"], status["configured"]), ("done", None))
+        status = self.request("forget")
+        self.assertIn("No backup stick is set up", status["request"]["message"])
+
     def test_ejecting_a_mount_whose_disk_is_unknown(self):
         self.host.mounted[self.helper.OWN] = "/dev/sdx1"
         (self.helper.OWN).mkdir(exist_ok=True)

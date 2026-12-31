@@ -226,7 +226,7 @@ inline script in `kiosk/index.html` is the safety net.
 
 The web container can't touch block devices, so `install/storage_helper.py` does, on the host
 (`coffeepy-storage.service`), and talks to the dashboard through files in `data/storage/`:
-`status.json` (what's plugged in), `requests/*.json` (format/adopt/eject), `device-id` and
+`status.json` (what's plugged in), `requests/*.json` (format/adopt/eject/forget), `device-id` and
 `stick.json` (the one stick this device backs up to). `coffee/backups.py` is the app side.
 
 - **Only the stick in `stick.json` is ever written.** Its metadata must carry this device's
