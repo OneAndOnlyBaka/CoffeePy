@@ -466,8 +466,9 @@ straight from your phone via QR code – the GiroCode you scan with your banking
 ![Settings – apply your card](pictures/manual/en/kiosk-wait-settings.png)
 
 Change your **name** and **favourite coffee** here and tap **Save**: that logs you out, and the screen says
-*Saved* for a moment. Type directly, or use
-the on-screen keyboard via **Keyboard** – it has umlauts, ß, hyphen and full stop too. The
+*Saved* for a moment. Tap the field or
+**Keyboard** next to it and the on-screen keyboard opens – with umlauts, ß, hyphen and full stop.
+**Done** takes the text over, **Cancel** leaves the field as it was. The
 favourite coffee is a tile per sort – with more than 12 sorts grouped like on **Order**.
 
 The name is **first name and the first letter of the last name**, like *Anna B.*, or a **short
@@ -485,6 +486,7 @@ the full stop) is put right by the kiosk without asking.
 ![On-screen keyboard](pictures/manual/en/kiosk-keyboard.png)
 
 A card the kiosk doesn't know yet lands here automatically: saving creates the new member.
+Linking a phone comes after that: apply the card under **Settings** once more.
 
 ![New card](pictures/manual/en/kiosk-new-card.png)
 
@@ -503,7 +505,7 @@ coffee beans, milk, cookies – books it here and is credited the price they pai
 ![Purchase – apply your card](pictures/manual/en/kiosk-wait-purchase.png)
 
 After holding up your card, tap what you bought, enter the **Quantity** and the
-**Total price paid (€)** – directly or with the on-screen keyboard next to the field – and tap
+**Total price paid (€)** – tapping the field opens the on-screen keyboard – and tap
 **Book purchase**. The total is what you paid for all of it, not the price per unit: two packs of
 milk at €1.20 each are quantity 2 and €2.40. The kiosk confirms what was booked, with your new
 balance. The choice is what the admin has entered as bookable under **Inventory** → *Items*. A new card, or a name that doesn't fit the rules, is asked
@@ -1076,6 +1078,8 @@ Everything about the backup stick (see [Backups](#backups) for how it works):
 - **USB sticks** – a stick that isn't set up yet: **Set up as backup stick**. A stick from
   before (of this device) or of another CoffeePy can be read, and taken over with **Use for
   this device**.
+- **Stop backing up to this stick** – only when a stick is set up, also while it isn't plugged in:
+  **Forget this stick** switches the automatic backups off.
 - **When and what is kept** – how often (every 15 minutes to once a day) and how many backups
   stay: the newest ones, then one per day, week and month.
 - **Restore a backup** – from the stick, or **Restore from a file**.
@@ -1173,6 +1177,9 @@ read it, and the **Backup** page says so.
   **same** stick back in, and everything carries on as before.
 - **New stick?** It has to be set up like the first one. The old one is forgotten: the device
   still reads it, but never writes to it again.
+- **No more backups, or the stick is lost?** Tap **Forget this stick** under **Backup**. From then on
+  nothing is backed up automatically, and the kiosk stops warning. The backups on the stick stay;
+  **Use for this device** takes it back later.
 - **Restoring** is described under [Backup](#backup). A restore also replaces the dashboard
   logins – you may have to log in again afterwards.
 
@@ -1384,7 +1391,7 @@ with its **DE/EN** button, phones and PCs at the top right of the portal and of 
 | After **Order now** you get *You are in line* instead of the cup screen. | The machine is taken, or someone is ahead of you in line. When it is your turn, tap your card again. |
 | *Your turn is over* | The 60 seconds for **Start** ran out, nothing was booked. Just order again. |
 | A card isn't recognised. | Hold it flat and still; a card marked as departed is turned away. |
-| Red **database** sign on the kiosk | Backups aren't running: plug the backup stick back in, or look at **Backup** in the dashboard for the error. |
+| Red **database** sign on the kiosk | Backups aren't running: plug the backup stick back in, or look at **Backup** in the dashboard for the error. If the stick is gone for good, use **Forget this stick** there. |
 | Red **clock** sign on the kiosk, or the time is wrong | If the overview has a *Time – corrected* row, the clock went back and was put forward: check it under **System time** and set or confirm it. Otherwise the *Clock module (RTC)* row says why. *Not found* / *Does not answer*: check the module and its wiring. *Had lost the time*: replace its battery (CR2032), then correct the time under **System time** – the sign goes once the module has kept the time through a restart. |
 | After switching on, the kiosk shows the time the device was switched off (in the morning, the evening before), or the clock is behind by the length of every power cut. | The **clock module's battery is flat**. An almost empty CR2032 (below about 2.3 V) still holds the time but lets the clock stand still without power – the module reports no fault then, and without internet the device can't notice. Replace the battery, then set the time under **System time**. |
 | "We'll be right back" doesn't go away. | Is an update or a restore running? The dashboard's **Update** or **Backup** page shows its progress. A status older than two hours is ignored; when in doubt, restart the device. |

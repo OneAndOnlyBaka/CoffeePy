@@ -91,6 +91,21 @@ class PanelStateMarkerTestCase(TestCase):
         NfcScan.objects.create(uid="AABBCCDD", event=NfcScan.EVENT_INSERTED)
         return self.client.get(reverse("kiosk:panel"))  # logs in, on the settings screen
 
+    def test_the_button_is_there_for_a_member(self):
+        self.assertContains(self.open_settings(), reverse("kiosk:link_phone_popup"))
+
+    def test_a_new_card_has_no_phone_to_link_yet(self):
+        """There is no member until the name is saved: no button, and no link if asked for anyway."""
+        self.client.get(reverse("kiosk:nav", args=["settings"]))
+        NfcScan.objects.create(uid="11223344", event=NfcScan.EVENT_INSERTED)
+        self.client.get(reverse("kiosk:panel"))  # the privacy notice comes first
+        response = self.client.post(reverse("kiosk:privacy_confirm"))
+
+        self.assertContains(response, "Welcome, new card!")
+        self.assertNotContains(response, reverse("kiosk:link_phone_popup"))
+        self.assertEqual(self.client.get(reverse("kiosk:link_phone_popup")).status_code, 403)
+        self.assertFalse(MemberLinkToken.objects.exists())
+
     def test_marker_names_the_screen_and_the_member(self):
         response = self.open_settings()
 

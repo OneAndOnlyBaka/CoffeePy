@@ -75,6 +75,19 @@
 </div>
 {% endif %}
 
+{% if storage.configured %}
+<div class="card">
+    <h2>{% translate "Stop backing up to this stick" %}</h2>
+    <p class="muted">{% blocktranslate trimmed with model=storage.configured.model|default:"USB" serial=storage.configured.serial %}This device then
+        has no backup stick any more ({{ model }}, serial {{ serial }}), and the kiosk stops warning that it is missing. The
+        backups on the stick stay, and it can be used for this device again later.{% endblocktranslate %}</p>
+    <form method="post" action="{% url 'dashboard:usb_action' %}" onsubmit="return confirm('{% translate "Stop the automatic backups? Until a stick is set up again, nothing is backed up." as q %}{{ q|escapejs }}');">
+        {% csrf_token %}<input type="hidden" name="action" value="forget">
+        <button type="submit" class="danger">{% translate "Forget this stick" %}</button>
+    </form>
+</div>
+{% endif %}
+
 <div class="card">
     <h2>{% translate "When and what is kept" %}</h2>
     <p class="muted">{% blocktranslate trimmed %}Each backup holds the whole device: the data, the device CA and certificates, and its

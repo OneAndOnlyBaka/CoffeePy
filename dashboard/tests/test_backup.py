@@ -101,6 +101,18 @@ class BackupPageTestCase(AdminTestCase):
         self.assertEqual([(r["action"], r["serial"]) for r in self.requests()], [("format", DISK["serial"])])
         self.assertRedirects(self.client.get(f"{url}?disk=/dev/sdz"), reverse("dashboard:backup"))
 
+    def test_a_stick_can_be_forgotten_also_while_it_is_missing(self):
+        url = reverse("dashboard:backup")
+        self.assertNotContains(self.client.get(url), "Forget this stick")
+        status = json.loads((self.storage / "status.json").read_text())
+        status["configured"] = {"stick_id": "stick-1", "model": "SanDisk", "serial": "ABC"}
+        (self.storage / "status.json").write_text(json.dumps(status))
+        self.assertContains(self.client.get(url), "Forget this stick")
+        response = self.client.post(reverse("dashboard:usb_action"), {"action": "forget"})
+        self.assertRedirects(response, f"{url}?working=forget")
+        self.assertEqual([r["action"] for r in self.requests()], ["forget"])
+        self.assertTrue(AuditLogEntry.objects.filter(action="backup.stick_forget").exists())
+
     def test_adopt_and_eject(self):
         for action in ("adopt", "eject"):
             self.client.post(reverse("dashboard:usb_action"), {"action": action})

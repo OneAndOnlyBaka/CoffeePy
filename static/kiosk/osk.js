@@ -7,7 +7,7 @@
  * not in use are only made invisible, Shift only relabels the keys.
  *
  * A "Keyboard" button in the panel names its field (data-osk-for, data-osk-numeric for the
- * amount); Done writes the text into that field, which the panel's own form then sends. */
+ * amount); a tap on either opens it. Done writes the text into that field, which the panel's own form then sends. */
 (function () {
   "use strict";
 
@@ -136,7 +136,12 @@
   }
 
   document.addEventListener("click", (e) => {
-    const button = e.target.closest && e.target.closest("[data-osk-for]");
+    if (!e.target.closest) return;
+    let button = e.target.closest("[data-osk-for]");
+    // A tap into the field itself opens it too, the way its button would.
+    if (!button && e.target.matches("input[id]")) {
+      button = document.querySelector('[data-osk-for="' + e.target.id + '"]');
+    }
     if (!button) return;
     e.preventDefault();
     const field = document.getElementById(button.dataset.oskFor);

@@ -90,7 +90,7 @@ talk to the app through files under `/opt/coffeepy/data/`, never through Docker 
 | Unit | What it does |
 |---|---|
 | `coffeepy.service` | the `docker compose` stack |
-| `coffeepy-storage.service` | `install/storage_helper.py`: sees USB sticks, formats/adopts/ejects the backup stick on the dashboard's request (`data/storage/`); also switches SSH on and off (dashboard → System) and the host's Bluetooth, which is off until a coffee machine needs it |
+| `coffeepy-storage.service` | `install/storage_helper.py`: sees USB sticks, formats/adopts/ejects/forgets the backup stick on the dashboard's request (`data/storage/`); also switches SSH on and off (dashboard → System) and the host's Bluetooth, which is off until a coffee machine needs it |
 | `coffeepy-update-watcher.service` | `install/update_watcher.py`: picks up uploaded update bundles and applies them ([Offline updates](#offline-updates)) |
 | `coffeepy-update-recover.service` | before the stack starts: puts back an update a power cut interrupted |
 | `coffeepy-watchdog.timer` | every minute: restarts the kiosk session if its browser stopped polling, the stack if `/health/` stops answering - at most three times an hour |
